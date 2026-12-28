@@ -104,6 +104,10 @@ license. It has no source and no tests.
 The [ci workflow](.github/workflows/ci.yml) runs on every pull request and every push to the default branch: lint,
 format, types, the build (the committed bundles must match it), the tests and OpenChamber's package check.
 
+## Security
+
+Report a security problem privately, as [SECURITY.md](SECURITY.md) says. Do not open a public issue for it.
+
 ## License
 
-MIT. Icons: Remixicon, see `kit/icons/NOTICE.md`.
+[MIT](LICENSE). Icons: Remixicon, see [kit/icons/NOTICE.md](kit/icons/NOTICE.md).

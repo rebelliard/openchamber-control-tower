@@ -16,9 +16,10 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-/** The files a git install needs: the manifest, the pages, the bundles, the docs and the icon license. */
+/** The files a git install needs: the manifest, the pages, the bundles, the docs, the license and the icon license. */
 export const SHIPPED = [
   'README.md',
+  'LICENSE',
   'ui/page/index.html',
   'ui/page/main.js',
   'ui/panel/index.html',
