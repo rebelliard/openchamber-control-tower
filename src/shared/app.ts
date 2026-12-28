@@ -250,7 +250,9 @@ function openCardMenuFor(card: HTMLElement, at?: { x: number; y: number }): void
   });
   cardMenu = menu;
   cardMenuReturn = card;
-  menu.querySelector<HTMLElement>('[data-menu-act]')?.focus();
+  // Focus goes to the first item so the arrow keys work at once. It shows as chosen only when the
+  // keyboard opened the menu (no pointer position).
+  menu.querySelector<HTMLElement>('[data-menu-act]')?.focus({ focusVisible: !at } as FocusOptions);
 }
 
 function closeCardMenu(returnFocus: boolean): void {
@@ -454,10 +456,12 @@ const APP_CSS = `
 .tower-cmenu { position: fixed; z-index: 70; min-width: 13rem; padding: 0.285714rem; display: flex; flex-direction: column; background: var(--ct-panel); color: var(--ct-fg); border: 0.071429rem solid var(--ct-border); border-radius: 0.857143rem; box-shadow: 0 0.571429rem 1.714286rem rgba(0, 0, 0, .5); font-family: var(--ct-font); }
 .tower-cmenu-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 0.714286rem; width: 100%; padding: 0.5rem 0.714286rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.928571rem; white-space: nowrap; }
 .tower-cmenu-item .ct-i { width: 1.142857rem; height: 1.142857rem; color: var(--ct-muted); flex: none; }
-.tower-cmenu-item:hover, .tower-cmenu-item:focus-visible, .tower-cmenu-item:focus { background: var(--ct-card2); outline: none; }
+/* Only a keyboard shows which item has focus; after a right-click or long press no item looks chosen. */
+.tower-cmenu-item:focus { outline: none; }
+.tower-cmenu-item:hover, .tower-cmenu-item:focus-visible { background: var(--ct-card2); }
 .tower-cmenu-item.tower-cmenu-danger { color: var(--ct-err); }
 .tower-cmenu-item.tower-cmenu-danger .ct-i { color: var(--ct-err); }
-.tower-cmenu-item.tower-cmenu-danger:hover, .tower-cmenu-item.tower-cmenu-danger:focus-visible, .tower-cmenu-item.tower-cmenu-danger:focus { background: color-mix(in srgb, var(--ct-err) 14%, transparent); }
+.tower-cmenu-item.tower-cmenu-danger:hover, .tower-cmenu-item.tower-cmenu-danger:focus-visible { background: color-mix(in srgb, var(--ct-err) 14%, transparent); }
 .tower-cmenu-item[aria-disabled="true"] { color: var(--ct-muted); cursor: default; }
 .tower-cmenu-item[aria-disabled="true"]:hover { background: transparent; }
 .tower-rename-input { width: 100%; box-sizing: border-box; margin-top: 0.428571rem; }
