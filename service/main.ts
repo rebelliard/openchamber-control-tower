@@ -239,18 +239,26 @@ function readCommonDir(directory: string): string | null {
   let top = resolve(directory);
   for (;;) {
     const dotGit = join(top, '.git');
-    let isDirectory: boolean | null = null;
+    // Read `.git` once, with no check first. A folder answers EISDIR; nothing there answers ENOENT.
+    let text: string | null = null;
     try {
-      isDirectory = statSync(dotGit).isDirectory();
-    } catch {
-      isDirectory = null;
+      text = readFileSync(dotGit, 'utf8');
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'EISDIR') {
+        try {
+          return realpathSync(dotGit);
+        } catch {
+          return null;
+        }
+      }
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') return null;
     }
-    if (isDirectory !== null) {
+    if (text !== null) {
+      // A linked worktree: `.git` is a file that names its git folder, whose `commondir` names
+      // the shared one.
       try {
-        if (isDirectory) return realpathSync(dotGit);
-        // A linked worktree: `.git` is a file that names its git folder, whose `commondir` names
-        // the shared one.
-        const line = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1]?.trim() ?? '';
+        const line = /^gitdir:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? '';
         const gitDir = isAbsolute(line) ? line : resolve(top, line);
         const common = readIfThere(join(gitDir, 'commondir'));
         return realpathSync(common === null ? gitDir : resolve(gitDir, common.trim()));

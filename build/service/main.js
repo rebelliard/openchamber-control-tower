@@ -431,17 +431,24 @@ function readCommonDir(directory) {
   let top = resolve(directory);
   for (;; ) {
     const dotGit = join(top, ".git");
-    let isDirectory = null;
+    let text = null;
     try {
-      isDirectory = statSync(dotGit).isDirectory();
-    } catch {
-      isDirectory = null;
-    }
-    if (isDirectory !== null) {
-      try {
-        if (isDirectory)
+      text = readFileSync(dotGit, "utf8");
+    } catch (error) {
+      const code = error.code;
+      if (code === "EISDIR") {
+        try {
           return realpathSync(dotGit);
-        const line = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, "utf8"))?.[1]?.trim() ?? "";
+        } catch {
+          return null;
+        }
+      }
+      if (code !== "ENOENT" && code !== "ENOTDIR")
+        return null;
+    }
+    if (text !== null) {
+      try {
+        const line = /^gitdir:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? "";
         const gitDir = isAbsolute(line) ? line : resolve(top, line);
         const common = readIfThere(join(gitDir, "commondir"));
         return realpathSync(common === null ? gitDir : resolve(gitDir, common.trim()));
