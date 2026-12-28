@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "build/**",
+    "ui/*/main.js",
+    "kit/icons.ts",
+    "node_modules/**"
+  ],
+  "rules": {
+    "unicorn/consistent-function-scoping": "off"
+  }
+}

@@ -74,6 +74,9 @@
   "scripts": {
     "build": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint --max-warnings=0 .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
     "test": "bun test",
     "check": "bun run typecheck && bun run build && bun test && bun x openchamber-guest-check .",
     "release": "bun run scripts/release.ts"
@@ -82,6 +85,8 @@
     "@openchamber/sdk": "2.12.0",
     "@types/bun": "1.2.21",
     "happy-dom": "21.0.4",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "typescript": "5.9.3"
   }
 }
