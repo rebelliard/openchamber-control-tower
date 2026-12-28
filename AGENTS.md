@@ -1,8 +1,8 @@
 # Instructions for agents
 
 This repository holds Control Tower, an OpenChamber extension: a live board of every OpenChamber chat. The
-[README](README.md) explains what it does and how it works. Read the parts that your change touches before you write
-code.
+[README](README.md) is for people who install it. [docs/development.md](docs/development.md) explains how it works,
+what it needs and how to release it. Read the parts that your change touches before you write code.
 
 ## How work is done
 
@@ -33,7 +33,7 @@ Write the subject as `type(scope): summary`, as in [Conventional Commits](https:
 - Keep logic that has no DOM or host in pure modules (`model.ts`, `transitions.ts`, `card-menu.ts`) so tests can
   cover it.
 - Prefer what the OpenChamber SDK offers. When the extension uses something outside the SDK, such as OpenChamber's
-  message index, say so in the README and fall back gracefully when it does not answer.
+  message index, say so in `docs/development.md` and fall back gracefully when it does not answer.
 - Add a dependency only when it removes real work.
 
 ## Checks
@@ -55,4 +55,5 @@ Write the subject as `type(scope): summary`, as in [Conventional Commits](https:
 - Follow [ASD-STE100](https://www.asd-ste100.org) as a guide: plain words, short sentences, active voice. Use the
   same word for the same thing.
 - Describe the extension as it is. Keep history in commit messages.
-- Update the README in the same commit as a change it describes.
+- Update the README or `docs/development.md` in the same commit as a change it describes. Keep the README short:
+  install, what it does and screenshots.
