@@ -1,0 +1,86 @@
+{
+  "name": "openchamber-control-tower",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A live board of every OpenChamber chat: what needs you, what failed, what works and what is done, with rename, archive, delete, mark read and JSON export from the card.",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": {
+      "openchamber": ">=2.12.0"
+    },
+    "id": "control-tower",
+    "name": "Control Tower",
+    "icon": "eye",
+    "contributes": {
+      "panel": {
+        "entry": "ui/panel/index.html",
+        "mobile": true
+      },
+      "page": {
+        "entry": "ui/page/index.html",
+        "title": "Control Tower",
+        "mobile": true
+      },
+      "service": {
+        "entry": "build/service/main.js",
+        "runtime": "host",
+        "keepRunning": true,
+        "permissions": {
+          "exec": [
+            "opencode"
+          ]
+        }
+      },
+      "capabilities": [
+        "sessions"
+      ],
+      "settings": [
+        {
+          "title": "Control Tower",
+          "fields": [
+            {
+              "id": "default-view",
+              "label": "Default view on desktop",
+              "description": "The phone always opens on Board.",
+              "type": "select",
+              "options": [
+                {
+                  "value": "board",
+                  "label": "Board"
+                },
+                {
+                  "value": "list",
+                  "label": "List"
+                }
+              ],
+              "default": "board"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "export-session-json",
+          "label": "JSON file",
+          "icon": "download",
+          "where": "session",
+          "mode": "background"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "bun run typecheck && bun run build && bun test && bun x openchamber-guest-check ."
+  },
+  "devDependencies": {
+    "@openchamber/sdk": "2.12.0",
+    "@types/bun": "1.2.21",
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3"
+  }
+}
