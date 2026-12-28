@@ -55,5 +55,5 @@ Write the subject as `type(scope): summary`, as in [Conventional Commits](https:
 - Follow [ASD-STE100](https://www.asd-ste100.org) as a guide: plain words, short sentences, active voice. Use the
   same word for the same thing.
 - Describe the extension as it is. Keep history in commit messages.
-- Update the README or `docs/development.md` in the same commit as a change it describes. Keep the README short:
-  install, what it does and screenshots.
+- Update the README or `docs/development.md` in the same commit as a change it describes. Keep the README to a
+  title, one lead paragraph, the install URL and screenshots with short captions.
