@@ -3,7 +3,7 @@
 // between the open frames. Built to build/service/main.js (--node).
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
@@ -114,8 +114,9 @@ function loopbackOrigin(raw: unknown): string | null {
 async function opencodeRequest(method: string, path: string, body?: unknown): Promise<{ status: number; body: any } | null> {
   for (const file of opencodeRegistrationFiles()) {
     try {
-      if (!existsSync(file)) continue;
-      const registration = JSON.parse(readFileSync(file, 'utf8')) as { url?: unknown; password?: unknown };
+      const saved = readIfThere(file);
+      if (saved === null) continue;
+      const registration = JSON.parse(saved) as { url?: unknown; password?: unknown };
       const origin = loopbackOrigin(registration.url);
       if (!origin) continue;
       const headers: Record<string, string> = { Accept: 'application/json' };
@@ -224,19 +225,35 @@ async function searchTranscripts(query: string): Promise<{ available: boolean; h
 const PROJECT_TTL_MS = 10 * 60 * 1000;
 const projectCache = new Map<string, { at: number; commonDir: string | null }>();
 
+/** The text of a file, or null when it is not there. Reading once, with no check first, leaves no
+ *  gap in which the file can change between the check and the read. */
+function readIfThere(path: string): string | null {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 function readCommonDir(directory: string): string | null {
   let top = resolve(directory);
   for (;;) {
     const dotGit = join(top, '.git');
-    if (existsSync(dotGit)) {
+    let isDirectory: boolean | null = null;
+    try {
+      isDirectory = statSync(dotGit).isDirectory();
+    } catch {
+      isDirectory = null;
+    }
+    if (isDirectory !== null) {
       try {
-        if (statSync(dotGit).isDirectory()) return realpathSync(dotGit);
+        if (isDirectory) return realpathSync(dotGit);
         // A linked worktree: `.git` is a file that names its git folder, whose `commondir` names
         // the shared one.
         const line = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1]?.trim() ?? '';
         const gitDir = isAbsolute(line) ? line : resolve(top, line);
-        const common = join(gitDir, 'commondir');
-        return realpathSync(existsSync(common) ? resolve(gitDir, readFileSync(common, 'utf8').trim()) : gitDir);
+        const common = readIfThere(join(gitDir, 'commondir'));
+        return realpathSync(common === null ? gitDir : resolve(gitDir, common.trim()));
       } catch {
         return null;
       }

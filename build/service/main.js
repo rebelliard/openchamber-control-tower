@@ -1,7 +1,7 @@
 // service/main.ts
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { timingSafeEqual } from "node:crypto";
@@ -331,9 +331,10 @@ function loopbackOrigin(raw) {
 async function opencodeRequest(method, path, body) {
   for (const file of opencodeRegistrationFiles()) {
     try {
-      if (!existsSync(file))
+      const saved = readIfThere(file);
+      if (saved === null)
         continue;
-      const registration = JSON.parse(readFileSync(file, "utf8"));
+      const registration = JSON.parse(saved);
       const origin = loopbackOrigin(registration.url);
       if (!origin)
         continue;
@@ -419,18 +420,31 @@ async function searchTranscripts(query) {
 }
 var PROJECT_TTL_MS = 10 * 60 * 1000;
 var projectCache = new Map;
+function readIfThere(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
 function readCommonDir(directory) {
   let top = resolve(directory);
   for (;; ) {
     const dotGit = join(top, ".git");
-    if (existsSync(dotGit)) {
+    let isDirectory = null;
+    try {
+      isDirectory = statSync(dotGit).isDirectory();
+    } catch {
+      isDirectory = null;
+    }
+    if (isDirectory !== null) {
       try {
-        if (statSync(dotGit).isDirectory())
+        if (isDirectory)
           return realpathSync(dotGit);
         const line = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, "utf8"))?.[1]?.trim() ?? "";
         const gitDir = isAbsolute(line) ? line : resolve(top, line);
-        const common = join(gitDir, "commondir");
-        return realpathSync(existsSync(common) ? resolve(gitDir, readFileSync(common, "utf8").trim()) : gitDir);
+        const common = readIfThere(join(gitDir, "commondir"));
+        return realpathSync(common === null ? gitDir : resolve(gitDir, common.trim()));
       } catch {
         return null;
       }
