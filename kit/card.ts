@@ -47,17 +47,21 @@ export function renderCard(model: CardModel, opts: { compact?: boolean; selected
         return `<button type="button" class="ct-card-zz ct-zzbtn ct-archivebtn${model.archive.armed ? ' ct-delete-armed' : ''}" data-act="${esc(model.archive.act ?? 'archive-run')}" data-id="${esc(model.id)}" title="${esc(label)}" aria-label="${esc(label)}">${icon(model.archive.armed ? 'delete-bin-line' : 'archive-line')}</button>`;
       })()
     : null;
-  const snooze = archive ?? (model.snoozed
-    ? '<span class="ct-card-zz" title="Snoozed">' + icon('zzz-line') + '</span>'
-    : showSnooze
-      ? `<button type="button" class="ct-card-zz ct-zzbtn" data-act="snooze" data-id="${esc(model.id)}" title="Snooze" aria-label="Snooze ${esc(model.title)}">${icon('zzz-line')}</button>`
-      : '');
+  const snooze =
+    archive ??
+    (model.snoozed
+      ? '<span class="ct-card-zz" title="Snoozed">' + icon('zzz-line') + '</span>'
+      : showSnooze
+        ? `<button type="button" class="ct-card-zz ct-zzbtn" data-act="snooze" data-id="${esc(model.id)}" title="Snooze" aria-label="Snooze ${esc(model.title)}">${icon('zzz-line')}</button>`
+        : '');
   // A card whose only chip is Unread shows it in the title row: when the chat is read and the chip
   // goes, the card keeps its height. A card with other chips keeps Unread among them.
   const unreadOnlyChip = !!model.chips?.length && model.chips.every((chip) => chip.kind === 'unread');
   if (unreadOnlyChip) parts.push(`<span class="ct-chip ct-chip-unread ct-chip-top">${icon('sparkles')}<span>Unread</span></span>`);
   parts.push(snooze);
-  let html = `<article class="ct-card${showIcon ? ' ct-card-has-ico' : ''}${opts.selected ? ' ct-selected' : ''}${model.snoozed ? ' ct-snoozed' : ''}" data-card-id="${esc(model.id)}" tabindex="0" role="button" aria-label="${esc(model.title)}, ${esc(model.stateLabel ?? stateInfo(model.state).label)}">` + `<div class="ct-card-top">${parts.join('')}</div>`;
+  let html =
+    `<article class="ct-card${showIcon ? ' ct-card-has-ico' : ''}${opts.selected ? ' ct-selected' : ''}${model.snoozed ? ' ct-snoozed' : ''}" data-card-id="${esc(model.id)}" tabindex="0" role="button" aria-label="${esc(model.title)}, ${esc(model.stateLabel ?? stateInfo(model.state).label)}">` +
+    `<div class="ct-card-top">${parts.join('')}</div>`;
   const metaIconStyle = model.metaIconColor ? ` style="color:${esc(model.metaIconColor)}"` : '';
   html += `<div class="ct-card-meta">${model.metaIcon ? `<span class="ct-card-meta-ico"${metaIconStyle}>${icon(model.metaIcon)}</span>` : ''}<span class="ct-card-meta-text">${esc(model.meta)}</span></div>`;
   if (model.reason !== undefined) html += `<div class="ct-card-reason ct-reason-${model.reasonTone}">${esc(model.reason)}</div>`;
@@ -85,7 +89,9 @@ export function renderCard(model: CardModel, opts: { compact?: boolean; selected
     for (const chip of model.chips) {
       const ic = icon(chip.kind === 'change' ? 'git-pull-request-line' : chip.kind === 'unread' ? 'sparkles' : 'record-circle-line');
       if (chip.url) {
-        chips.push(`<button type="button" class="ct-chip" data-act="open-url" data-url="${esc(chip.url)}" title="${esc(chip.title ?? chip.label)}">${ic}<span>${esc(chip.label)}</span></button>`);
+        chips.push(
+          `<button type="button" class="ct-chip" data-act="open-url" data-url="${esc(chip.url)}" title="${esc(chip.title ?? chip.label)}">${ic}<span>${esc(chip.label)}</span></button>`,
+        );
       } else {
         chips.push(`<span class="ct-chip${chip.kind === 'unread' ? ' ct-chip-unread' : ''}">${ic}<span>${esc(chip.label)}</span></span>`);
       }
@@ -95,8 +101,20 @@ export function renderCard(model: CardModel, opts: { compact?: boolean; selected
   if (model.actions?.length) {
     for (const action of model.actions) {
       const cls = action.icon
-        ? (action.tone === 'destructive' ? 'ct-danger' : action.tone === 'primary' ? 'ct-primary' : action.tone === 'positive' ? 'ct-positive' : '')
-        : (action.tone === 'destructive' ? 'ct-ghost ct-danger' : action.tone === 'primary' ? 'ct-primary' : action.tone === 'positive' ? 'ct-positive' : '');
+        ? action.tone === 'destructive'
+          ? 'ct-danger'
+          : action.tone === 'primary'
+            ? 'ct-primary'
+            : action.tone === 'positive'
+              ? 'ct-positive'
+              : ''
+        : action.tone === 'destructive'
+          ? 'ct-ghost ct-danger'
+          : action.tone === 'primary'
+            ? 'ct-primary'
+            : action.tone === 'positive'
+              ? 'ct-positive'
+              : '';
       if (action.icon) {
         actions.push(
           `<button type="button" class="ct-btn ct-btn-sm ct-iconbtn ${cls}" data-act="${esc(action.act)}" data-id="${esc(model.id)}"${action.confirm ? ` data-confirm="${esc(action.confirm)}"` : ''} title="${esc(action.label)}" aria-label="${esc(action.label)}">${icon(action.icon)}</button>`,

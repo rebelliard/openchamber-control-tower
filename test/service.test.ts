@@ -68,8 +68,10 @@ beforeAll(async () => {
       }
       opencodeCalls.push({ method: req.method, path: url.pathname, body, auth: req.headers.get('authorization') });
       if (url.pathname === '/api/session/ses_gone') return Response.json({ error: 'not found' }, { status: 404 });
-      if (req.method === 'GET' && url.pathname === '/api/session/ses_unread') return Response.json({ data: { id: 'ses_unread', time: { idle: 200, viewed: 100 } } });
-      if (req.method === 'GET' && url.pathname === '/api/session/ses_seen') return Response.json({ data: { id: 'ses_seen', time: { idle: 200, viewed: 200 } } });
+      if (req.method === 'GET' && url.pathname === '/api/session/ses_unread')
+        return Response.json({ data: { id: 'ses_unread', time: { idle: 200, viewed: 100 } } });
+      if (req.method === 'GET' && url.pathname === '/api/session/ses_seen')
+        return Response.json({ data: { id: 'ses_seen', time: { idle: 200, viewed: 200 } } });
       return Response.json({ data: { id: url.pathname.split('/')[3] } });
     },
   });
@@ -95,7 +97,10 @@ beforeAll(async () => {
     },
   });
   mkdirSync(join(dir, '.local', 'state', 'opencode'), { recursive: true });
-  writeFileSync(join(dir, '.local', 'state', 'opencode', 'service.json'), JSON.stringify({ url: `http://127.0.0.1:${opencode.port}`, password: PASSWORD, pid: process.pid }));
+  writeFileSync(
+    join(dir, '.local', 'state', 'opencode', 'service.json'),
+    JSON.stringify({ url: `http://127.0.0.1:${opencode.port}`, password: PASSWORD, pid: process.pid }),
+  );
   // A stand-in for `opencode session export <id>`: prints the session id it was given.
   mkdirSync(join(dir, 'bin'), { recursive: true });
   writeFileSync(join(dir, 'bin', 'opencode'), `#!/bin/sh\n[ "$1 $2" = "session export" ] || exit 2\nprintf '{"info":{"id":"%s"},"messages":[]}' "$3"\n`);
@@ -200,7 +205,10 @@ describe('Control Tower service', () => {
     expect(renamed).toEqual({ status: 200, body: { ok: true, title: 'New title' } });
     const call = opencodeCalls.findLast((c) => c.method === 'PATCH' && c.path === '/api/session/ses_chat1' && c.body?.title);
     expect(call?.body).toEqual({ title: 'New title' });
-    expect(await api('POST', '/chat/rename', { sessionId: 'ses_chat1', title: '   ' })).toEqual({ status: 400, body: { ok: false, message: 'Type a title for the chat.' } });
+    expect(await api('POST', '/chat/rename', { sessionId: 'ses_chat1', title: '   ' })).toEqual({
+      status: 400,
+      body: { ok: false, message: 'Type a title for the chat.' },
+    });
     expect((await api('POST', '/chat/rename', { sessionId: '../x', title: 'x' })).status).toBe(400);
     expect((await api('POST', '/chat/rename', { sessionId: 'ses_gone', title: 'x' })).status).toBe(404);
   });
@@ -208,7 +216,9 @@ describe('Control Tower service', () => {
   test('mark read records a view at the last idle time, only for a chat with an unseen turn', async () => {
     const reply = await api('POST', '/chat/read', { sessionIds: ['ses_unread', 'ses_seen'] });
     expect(reply.body).toEqual({ ok: true, read: 2, failed: 0 });
-    expect(opencodeCalls.filter((c) => c.method === 'POST' && c.path.endsWith('/view')).map((c) => [c.path, c.body])).toEqual([['/api/session/ses_unread/view', { idle: 200 }]]);
+    expect(opencodeCalls.filter((c) => c.method === 'POST' && c.path.endsWith('/view')).map((c) => [c.path, c.body])).toEqual([
+      ['/api/session/ses_unread/view', { idle: 200 }],
+    ]);
     expect((await api('POST', '/chat/read', { sessionIds: ['../x'] })).status).toBe(400);
   });
 
@@ -227,7 +237,11 @@ describe('Control Tower service', () => {
   });
 
   test.each([
-    ['matches come from active chats, with plain snippets and bad ids dropped', 'login', { available: true, hits: [{ sessionId: 'ses_hit1', snippet: 'the login page', matchCount: 3 }] }],
+    [
+      'matches come from active chats, with plain snippets and bad ids dropped',
+      'login',
+      { available: true, hits: [{ sessionId: 'ses_hit1', snippet: 'the login page', matchCount: 3 }] },
+    ],
     ['a query the index finds too short has no hits', 'ab', { available: true, hits: [] }],
     ['an index that does not answer is unavailable', 'down', { available: false, hits: [] }],
     ['an empty query asks nothing', '', { available: true, hits: [] }],

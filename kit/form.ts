@@ -44,8 +44,8 @@ function renderField(field: FormField, values: Record<string, unknown>): string 
     const chosen = Array.isArray(current) ? current.map(String) : [];
     control =
       `<div class="ct-choices" role="group" aria-label="${esc(field.title)}">` +
-      field.options!
-        .map(
+      field
+        .options!.map(
           (o) =>
             `<label class="ct-choice"><input type="checkbox" data-field="${esc(field.key)}" data-type="multiselect" value="${esc(o.value)}" ${chosen.includes(o.value) ? 'checked' : ''}><span>${esc(o.label)}</span></label>`,
         )
@@ -96,10 +96,7 @@ export function syncFormVisibility(root: ParentNode, fields: FormField[]): void 
  * Reads the answers from the drawn form. Only visible fields count; required ones are checked.
  * A form reply carries string, number, boolean or string[] values, keyed by field key.
  */
-export function readFormValues(
-  fields: FormField[],
-  root: ParentNode,
-): { values: FormValues; missing: string[]; problem: string | null } {
+export function readFormValues(fields: FormField[], root: ParentNode): { values: FormValues; missing: string[]; problem: string | null } {
   const els = [...root.querySelectorAll<HTMLInputElement>('[data-field]')];
   const raw: Record<string, unknown> = {};
   for (const el of els) {

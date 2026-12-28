@@ -1,15 +1,5 @@
 import states from './states.json' with { type: 'json' };
-import type {
-  Board,
-  BoardCard,
-  BoardCounts,
-  SessionLike,
-  DeriveContext,
-  Derived,
-  OpenAsk,
-  SnoozeEntry,
-  StateId,
-} from './types.ts';
+import type { Board, BoardCard, BoardCounts, SessionLike, DeriveContext, Derived, OpenAsk, SnoozeEntry, StateId } from './types.ts';
 
 type StateMeta = { label: string; icon: string; tone: string };
 
@@ -140,10 +130,7 @@ export function applySnooze(derived: Derived, entry: SnoozeEntry | undefined, no
  * The whole board: one card per top-level chat, child chats folded under their root.
  * A card's column is the strongest state of its root and its children.
  */
-export function buildBoard(
-  sessions: SessionLike[],
-  ctx: DeriveContext & { childChats?: boolean } = {},
-): Board {
+export function buildBoard(sessions: SessionLike[], ctx: DeriveContext & { childChats?: boolean } = {}): Board {
   const childChats = ctx.childChats !== false;
   const derivedById = new Map<string, Derived>();
   for (const session of sessions) {

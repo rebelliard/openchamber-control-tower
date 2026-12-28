@@ -343,7 +343,12 @@ async function opencodeRequest(method, path, body) {
       }
       if (body !== undefined)
         headers["Content-Type"] = "application/json";
-      const res = await fetch(`${origin}${path}`, { method, headers, ...body !== undefined ? { body: JSON.stringify(body) } : {}, signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${origin}${path}`, {
+        method,
+        headers,
+        ...body !== undefined ? { body: JSON.stringify(body) } : {},
+        signal: AbortSignal.timeout(8000)
+      });
       const text = await res.text();
       let parsed = null;
       try {

@@ -123,7 +123,6 @@ let ghostTimer: number | null = null;
 let spotlightId: string | null = null;
 let connectorEl: SVGSVGElement | null = null;
 
-
 export function boot(which: Surface): void {
   surface = which;
   const el = document.getElementById('root');
@@ -236,7 +235,12 @@ function openCardMenuFor(card: HTMLElement, at?: { x: number; y: number }): void
   document.body.appendChild(menu);
   const rect = card.getBoundingClientRect();
   const point = at ?? { x: rect.left, y: rect.bottom + 4 };
-  const place = menuPlacement(point.x, point.y, { width: menu.offsetWidth, height: menu.offsetHeight }, { width: window.innerWidth, height: window.innerHeight });
+  const place = menuPlacement(
+    point.x,
+    point.y,
+    { width: menu.offsetWidth, height: menu.offsetHeight },
+    { width: window.innerWidth, height: window.innerHeight },
+  );
   menu.style.left = `${place.left}px`;
   menu.style.top = `${place.top}px`;
   menu.style.visibility = '';
@@ -315,7 +319,10 @@ function chatTitleFor(sessionId: string): string {
 function applyLocalRename(sessionId: string, title: string): void {
   for (const [projectId, list] of chatSessions) {
     if (!list.some((session) => session.id === sessionId && session.title !== title)) continue;
-    chatSessions.set(projectId, list.map((session) => (session.id === sessionId ? { ...session, title } : session)));
+    chatSessions.set(
+      projectId,
+      list.map((session) => (session.id === sessionId ? { ...session, title } : session)),
+    );
   }
 }
 
@@ -377,7 +384,11 @@ async function archiveChat(sessionId: string, remove: boolean): Promise<void> {
   const res = await api('POST', remove ? '/chat/delete' : '/chat/archive', { sessionId });
   if (res.status === 200 && res.body?.ok) {
     markChatsArchived([sessionId]);
-    for (const [id, list] of chatSessions) chatSessions.set(id, list.filter((s) => s.id !== sessionId));
+    for (const [id, list] of chatSessions)
+      chatSessions.set(
+        id,
+        list.filter((s) => s.id !== sessionId),
+      );
     if (selected === `chat:${sessionId}`) selected = null;
     toast(res.body.gone ? '✓ Removed from the board.' : remove ? '✓ Chat deleted in OpenChamber.' : '✓ Chat archived in OpenChamber.');
   } else {
@@ -743,7 +754,9 @@ function projectRepoKey(directory: string): string {
 
 /** The chats on the board: top-level and not archived. Idle chats older than a week stay off
  *  unless Older chats is on, or their transcript matches the search (`also`). */
-function listedChats(also: ReadonlyMap<string, TranscriptHit> = new Map()): Array<{ session: GuestSessionRecord; project: { id: string; name: string; directory: string } }> {
+function listedChats(
+  also: ReadonlyMap<string, TranscriptHit> = new Map(),
+): Array<{ session: GuestSessionRecord; project: { id: string; name: string; directory: string } }> {
   const now = Date.now();
   const everySession = [...chatSessions.values()].flat().filter((session) => !sessionArchived(session));
   const out: Array<{ session: GuestSessionRecord; project: { id: string; name: string; directory: string } }> = [];
@@ -794,7 +807,10 @@ let transcriptAsked = '';
 
 /** OpenChamber searches only a query with a word of three or more characters. */
 function searchableQuery(text: string): boolean {
-  return text.trim().split(/\s+/).some((word) => Array.from(word).length >= 3);
+  return text
+    .trim()
+    .split(/\s+/)
+    .some((word) => Array.from(word).length >= 3);
 }
 
 /** The transcript hits for the query on screen, keyed by top-level chat. */
@@ -912,7 +928,13 @@ function sections(models: CardModel[]): Section[] {
     if (!count) return section;
     const unread = section.models.filter(isUnread).length;
     const read = unread ? [{ act: 'column-read', icon: 'check-line', label: `Mark ${unread} in ${section.title} as read` }] : [];
-    return { ...section, bulk: [...read, { act: 'bulk-archive', icon: shiftHeld ? 'delete-bin-line' : 'archive-line', armed: shiftHeld, ...bulkText(section.title, count, shiftHeld) }] };
+    return {
+      ...section,
+      bulk: [
+        ...read,
+        { act: 'bulk-archive', icon: shiftHeld ? 'delete-bin-line' : 'archive-line', armed: shiftHeld, ...bulkText(section.title, count, shiftHeld) },
+      ],
+    };
   });
 }
 
@@ -933,13 +955,21 @@ async function bulkArchive(column: string, remove: boolean): Promise<void> {
     const res = await api('POST', remove ? '/chat/delete' : '/chat/archive', { sessionId });
     if (res.status === 200 && res.body?.ok) {
       markChatsArchived([sessionId]);
-      for (const [id, list] of chatSessions) chatSessions.set(id, list.filter((s) => s.id !== sessionId));
+      for (const [id, list] of chatSessions)
+        chatSessions.set(
+          id,
+          list.filter((s) => s.id !== sessionId),
+        );
       done++;
     } else failed++;
   }
   if (selected && targets.some((m) => m.id === selected)) selected = null;
   const verb = remove ? 'Deleted' : 'Archived';
-  toast(failed ? `${verb} ${done}; ${failed} could not be ${remove ? 'deleted' : 'archived'}.` : `✓ ${verb} ${done} ${done === 1 ? 'chat' : 'chats'} in ${section?.title ?? column}.`);
+  toast(
+    failed
+      ? `${verb} ${done}; ${failed} could not be ${remove ? 'deleted' : 'archived'}.`
+      : `✓ ${verb} ${done} ${done === 1 ? 'chat' : 'chats'} in ${section?.title ?? column}.`,
+  );
   render();
 }
 
@@ -954,7 +984,6 @@ function counts() {
   const count = (id: string) => s.find((x) => x.id === id)?.models.length ?? 0;
   return { needs: count('needs'), failed: count('failed'), working: count('working') };
 }
-
 
 // ------------------------------------------------------------------ render
 
@@ -1101,10 +1130,10 @@ function animateCardMoves(placements: Map<string, CardPlacement>): void {
     if (!plan.translate) continue;
     const previousZ = el.style.zIndex;
     if (plan.raise) el.style.zIndex = '20';
-    const animation = el.animate(
-      [{ transform: `translate(${plan.dx}px, ${plan.dy}px)` }, { transform: 'translate(0, 0)' }],
-      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
+    const animation = el.animate([{ transform: `translate(${plan.dx}px, ${plan.dy}px)` }, { transform: 'translate(0, 0)' }], {
+      duration: 420,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    });
     if (plan.raise) {
       const clear = (): void => {
         if (el.style.zIndex === '20') el.style.zIndex = previousZ;
@@ -1331,8 +1360,10 @@ function onHoverOut(event: MouseEvent): void {
 }
 
 function offlineNote(): string {
-  if (serviceOnline && !transcript.available && searchableQuery(search)) return `<div class="ct-note ct-note-warn">OpenChamber's message search does not answer, so search matches chat titles only.</div>`;
-  if (!serviceOnline) return `<div class="ct-note ct-note-warn">The extension's service is not running, so archive, delete, mark read and export do not work. <button type="button" class="ct-btn ct-btn-sm ct-ghost" data-act="retry">Retry</button></div>`;
+  if (serviceOnline && !transcript.available && searchableQuery(search))
+    return `<div class="ct-note ct-note-warn">OpenChamber's message search does not answer, so search matches chat titles only.</div>`;
+  if (!serviceOnline)
+    return `<div class="ct-note ct-note-warn">The extension's service is not running, so archive, delete, mark read and export do not work. <button type="button" class="ct-btn ct-btn-sm ct-ghost" data-act="retry">Retry</button></div>`;
   return '';
 }
 
@@ -1342,7 +1373,10 @@ function viewSwitch(): string {
     { view: 'list', label: 'List', iconName: 'list-unordered' },
   ] as const;
   return `<div class="ct-seg" role="group" aria-label="View">${items
-    .map((item) => `<button type="button" data-act="view" data-view="${item.view}" aria-pressed="${view === item.view}">${icon(item.iconName)}${item.label}</button>`)
+    .map(
+      (item) =>
+        `<button type="button" data-act="view" data-view="${item.view}" aria-pressed="${view === item.view}">${icon(item.iconName)}${item.label}</button>`,
+    )
     .join('')}</div>`;
 }
 
@@ -1382,9 +1416,11 @@ function repoFilterPicker(): string {
 function renderPage(): string {
   const repo = activeRepoFilter();
   const models = boardModels(repo);
-  const body = view === 'board'
-    ? renderBoardColumns(sections(models), { transitions: visibleTransitions(transitions, new Set(models.map((m) => m.id))), now: Date.now(), selected }) + (models.length ? '' : emptyBoard())
-    : renderList(sections(models)) + (models.length ? '' : emptyBoard());
+  const body =
+    view === 'board'
+      ? renderBoardColumns(sections(models), { transitions: visibleTransitions(transitions, new Set(models.map((m) => m.id))), now: Date.now(), selected }) +
+        (models.length ? '' : emptyBoard())
+      : renderList(sections(models)) + (models.length ? '' : emptyBoard());
   return `<div class="ct-app ct-surface-page" data-surface="page">
   <header class="ct-top">
     <h1 class="ct-brand">${icon('eye-line')}<span>Control Tower</span></h1>
@@ -1505,7 +1541,6 @@ function overlays(): string {
   if (toastState) html += `<div class="ct-toast" role="status">${esc(toastState.message)}</div>`;
   return html;
 }
-
 
 // ------------------------------------------------------------------ events
 

@@ -51,9 +51,9 @@ clears the search.
 
 ## Permissions
 
-| Permission | Why |
-|---|---|
-| `sessions` | List every project's chats and open them. |
+| Permission                       | Why                                                                                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessions`                       | List every project's chats and open them.                                                                                                                                 |
 | `service` (`opencode` in `exec`) | Rename, archive, delete and mark chats read through the local OpenCode server, map project folders to their repository, and run `opencode session export` for JSON files. |
 
 Transcript search uses OpenChamber's message index, which the desktop app serves on loopback at the port in

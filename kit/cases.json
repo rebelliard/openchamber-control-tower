@@ -9,7 +9,9 @@
     {
       "name": "waiting for permission with the ask the service saw",
       "session": { "activity": "waiting-permission", "updatedAt": 990000 },
-      "asks": [{ "kind": "permission", "since": 960000, "permission": { "requestId": "perm_1", "action": "bash", "resources": ["pnpm test"], "message": "pnpm test" } }],
+      "asks": [
+        { "kind": "permission", "since": 960000, "permission": { "requestId": "perm_1", "action": "bash", "resources": ["pnpm test"], "message": "pnpm test" } }
+      ],
       "expect": { "state": "needs", "reason": "Asks for permission: bash · pnpm test", "since": 960000 }
     },
     {
@@ -20,7 +22,9 @@
     {
       "name": "waiting for a question form with a title",
       "session": { "activity": "waiting-question", "updatedAt": 990000 },
-      "asks": [{ "kind": "question", "since": 950000, "question": { "formId": "frm_1", "formKind": "form", "title": "Which columns should the export include?" } }],
+      "asks": [
+        { "kind": "question", "since": 950000, "question": { "formId": "frm_1", "formKind": "form", "title": "Which columns should the export include?" } }
+      ],
       "expect": { "state": "needs", "reason": "Asks a question: Which columns should the export include?", "since": 950000 }
     },
     {
@@ -99,7 +103,13 @@
     {
       "name": "a long failure message is clipped",
       "session": { "activity": "idle", "outcome": "failed", "updatedAt": 970000 },
-      "failures": { "s": { "at": 965000, "message": "x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x", "count": 1 } },
+      "failures": {
+        "s": {
+          "at": 965000,
+          "message": "x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x-very-long-failure-message-x",
+          "count": 1
+        }
+      },
       "expect": { "state": "failed", "reasonLength": 120, "reasonEndsWith": "…" }
     },
     {
@@ -154,7 +164,13 @@
         { "id": "p", "activity": "running", "updatedAt": 990000 },
         { "id": "c", "parentId": "p", "agent": "reviewer", "activity": "waiting-permission", "updatedAt": 980000 }
       ],
-      "expect": { "counts": { "needs": 1, "failed": 0, "working": 0, "turn": 0, "quiet": 0 }, "roots": ["p"], "effective": { "p": "needs" }, "targets": { "p": "c" }, "children": { "p": ["c"] } }
+      "expect": {
+        "counts": { "needs": 1, "failed": 0, "working": 0, "turn": 0, "quiet": 0 },
+        "roots": ["p"],
+        "effective": { "p": "needs" },
+        "targets": { "p": "c" },
+        "children": { "p": ["c"] }
+      }
     },
     {
       "name": "minimal view hides child chats and keeps the root's own state",
@@ -163,7 +179,13 @@
         { "id": "p", "activity": "running", "updatedAt": 990000 },
         { "id": "c", "parentId": "p", "activity": "waiting-permission", "updatedAt": 980000 }
       ],
-      "expect": { "counts": { "needs": 0, "failed": 0, "working": 1, "turn": 0, "quiet": 0 }, "roots": ["p"], "effective": { "p": "working" }, "targets": { "p": "p" }, "children": { "p": [] } }
+      "expect": {
+        "counts": { "needs": 0, "failed": 0, "working": 1, "turn": 0, "quiet": 0 },
+        "roots": ["p"],
+        "effective": { "p": "working" },
+        "targets": { "p": "p" },
+        "children": { "p": [] }
+      }
     },
     {
       "name": "archived chats are left out of the board",
@@ -171,12 +193,24 @@
         { "id": "a", "activity": "idle", "unread": true, "archivedAt": 900000 },
         { "id": "b", "activity": "idle", "unread": true, "updatedAt": 950000 }
       ],
-      "expect": { "counts": { "needs": 0, "failed": 0, "working": 0, "turn": 1, "quiet": 0 }, "roots": ["b"], "effective": { "b": "turn" }, "targets": { "b": "b" }, "children": { "b": [] } }
+      "expect": {
+        "counts": { "needs": 0, "failed": 0, "working": 0, "turn": 1, "quiet": 0 },
+        "roots": ["b"],
+        "effective": { "b": "turn" },
+        "targets": { "b": "b" },
+        "children": { "b": [] }
+      }
     },
     {
       "name": "an orphan child is its own card",
       "sessions": [{ "id": "c", "parentId": "gone", "activity": "idle", "unread": true, "updatedAt": 950000 }],
-      "expect": { "counts": { "needs": 0, "failed": 0, "working": 0, "turn": 1, "quiet": 0 }, "roots": ["c"], "effective": { "c": "turn" }, "targets": { "c": "c" }, "children": { "c": [] } }
+      "expect": {
+        "counts": { "needs": 0, "failed": 0, "working": 0, "turn": 1, "quiet": 0 },
+        "roots": ["c"],
+        "effective": { "c": "turn" },
+        "targets": { "c": "c" },
+        "children": { "c": [] }
+      }
     },
     {
       "name": "grandchildren fold under the root",
@@ -185,7 +219,13 @@
         { "id": "c", "parentId": "p", "activity": "running", "updatedAt": 980000 },
         { "id": "g", "parentId": "c", "activity": "idle", "outcome": "failed", "updatedAt": 970000 }
       ],
-      "expect": { "counts": { "needs": 0, "failed": 1, "working": 0, "turn": 0, "quiet": 0 }, "roots": ["p"], "effective": { "p": "failed" }, "targets": { "p": "g" }, "children": { "p": ["g", "c"] } }
+      "expect": {
+        "counts": { "needs": 0, "failed": 1, "working": 0, "turn": 0, "quiet": 0 },
+        "roots": ["p"],
+        "effective": { "p": "failed" },
+        "targets": { "p": "g" },
+        "children": { "p": ["g", "c"] }
+      }
     },
     {
       "name": "order: Needs you and Failed longest first, Working and Your turn newest first",
@@ -199,7 +239,13 @@
         { "id": "f1", "activity": "idle", "outcome": "failed", "updatedAt": 940000 },
         { "id": "q1", "activity": "idle", "unread": false, "updatedAt": 900000 }
       ],
-      "expect": { "counts": { "needs": 2, "failed": 1, "working": 2, "turn": 2, "quiet": 1 }, "roots": ["n2", "n1", "f1", "w2", "w1", "t2", "t1", "q1"], "effective": { "n1": "needs", "n2": "needs", "f1": "failed", "w1": "working", "w2": "working", "t1": "turn", "t2": "turn", "q1": "quiet" }, "targets": {}, "children": {} }
+      "expect": {
+        "counts": { "needs": 2, "failed": 1, "working": 2, "turn": 2, "quiet": 1 },
+        "roots": ["n2", "n1", "f1", "w2", "w1", "t2", "t1", "q1"],
+        "effective": { "n1": "needs", "n2": "needs", "f1": "failed", "w1": "working", "w2": "working", "t1": "turn", "t2": "turn", "q1": "quiet" },
+        "targets": {},
+        "children": {}
+      }
     }
   ]
 }

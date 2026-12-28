@@ -6,14 +6,7 @@ import { esc, icon } from '../../kit/icon.ts';
 import type { CardModel } from '../../kit/types.ts';
 import { COLUMN_META, formatAge } from './model.ts';
 import type { ColumnId } from './model.ts';
-import {
-  GHOST_TTL_MS,
-  arrivalPillText,
-  arrivalsInColumn,
-  ghostLabel,
-  ghostsInColumn,
-  isShelfColumn,
-} from './transitions.ts';
+import { GHOST_TTL_MS, arrivalPillText, arrivalsInColumn, ghostLabel, ghostsInColumn, isShelfColumn } from './transitions.ts';
 import type { Arrival, Ghost, TransitionState } from './transitions.ts';
 
 export type BoardRenderOptions = {
@@ -45,9 +38,10 @@ export function renderArrivalCard(model: CardModel, arrival: Arrival, section: S
 export function renderGhost(ghost: Ghost, now: number): string {
   const destination = COLUMN_META[ghost.to];
   const label = ghostLabel(ghost);
-  const cueText = ghost.direction === 'left'
-    ? `<span class="tower-ghost-arrow" aria-hidden="true">←</span>${icon(destination.icon)}`
-    : `${icon(destination.icon)}<span class="tower-ghost-arrow" aria-hidden="true">→</span>`;
+  const cueText =
+    ghost.direction === 'left'
+      ? `<span class="tower-ghost-arrow" aria-hidden="true">←</span>${icon(destination.icon)}`
+      : `${icon(destination.icon)}<span class="tower-ghost-arrow" aria-hidden="true">→</span>`;
   const cue = `<span class="tower-ghost-cue ${toneClass(destination.tone)}" aria-hidden="true">${cueText}</span>`;
   const title = `<span class="tower-ghost-title">${esc(ghost.title)}</span>`;
   const body = ghost.direction === 'left' ? `${cue}${title}` : `${title}${cue}`;
@@ -89,7 +83,8 @@ function renderBoardSection(section: Section, options: BoardRenderOptions): stri
   const rest = section.models.filter((model) => !arrivedIds.has(model.id));
   const ghosts = ghostsInColumn(options.transitions, column);
 
-  const landingPlane = '<svg class="ct-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 4.8 6l2 .6.7 3.2 3.8 1L10.4 4.8l2.2.6 3.1 6.5 3.6 1a1.55 1.55 0 0 1 1.05 1.9c-.22.8-1.05 1.25-1.85 1.03L4.3 12a1.15 1.15 0 0 1-.8-1.5Z"/><path d="M3 19.5h18"/></svg>';
+  const landingPlane =
+    '<svg class="ct-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 4.8 6l2 .6.7 3.2 3.8 1L10.4 4.8l2.2.6 3.1 6.5 3.6 1a1.55 1.55 0 0 1 1.05 1.9c-.22.8-1.05 1.25-1.85 1.03L4.3 12a1.15 1.15 0 0 1-.8-1.5Z"/><path d="M3 19.5h18"/></svg>';
   const shelf = arrived.length
     ? `<div class="tower-shelf" data-shelf="${esc(column)}">
   <div class="tower-shelf-head"><span class="tower-shelf-title">${landingPlane}<span>Just arrived</span></span><button type="button" class="tower-shelf-seen" data-act="mark-seen" data-id="${esc(column)}" aria-label="Mark Just arrived in ${esc(section.title)} as seen">Mark seen</button></div>

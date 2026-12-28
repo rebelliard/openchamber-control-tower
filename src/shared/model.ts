@@ -4,8 +4,18 @@ import type { CardModel, StateId, Tone } from '../../kit/types.ts';
 
 /** Twelve distinguishable colours for repository folder icons and card accents. */
 export const REPO_COLORS = [
-  '#e5484d', '#f76b15', '#d6a312', '#8bbf2f', '#30a46c', '#12a594',
-  '#0ea5e9', '#3e63dd', '#6e56cf', '#8e4ec6', '#d6409f', '#ad7f58',
+  '#e5484d',
+  '#f76b15',
+  '#d6a312',
+  '#8bbf2f',
+  '#30a46c',
+  '#12a594',
+  '#0ea5e9',
+  '#3e63dd',
+  '#6e56cf',
+  '#8e4ec6',
+  '#d6409f',
+  '#ad7f58',
 ] as const;
 
 /** A deterministic palette colour for a repository key: the same key always gets the same colour. */
@@ -20,11 +30,7 @@ export function repoColorFor(key: string): string {
 
 /** One stable colour per repository key. Other repositories entering or leaving never change it. */
 export function repoColorMap(repos: ReadonlyArray<{ key: string; name: string }>): Map<string, string> {
-  return new Map(
-    [...repos]
-      .sort((a, b) => a.key.localeCompare(b.key) || a.name.localeCompare(b.name))
-      .map((repo) => [repo.key, repoColorFor(repo.key)]),
-  );
+  return new Map([...repos].sort((a, b) => a.key.localeCompare(b.key) || a.name.localeCompare(b.name)).map((repo) => [repo.key, repoColorFor(repo.key)]));
 }
 
 export function formatAge(ms: number): string {

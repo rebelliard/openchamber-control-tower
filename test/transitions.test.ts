@@ -2,40 +2,69 @@
 import { describe, expect, test } from 'bun:test';
 import { buildSections, chatModel } from '../src/shared/model.ts';
 import type { ChatSession } from '../src/shared/model.ts';
+import { emptyTransitionState, expireGhosts, extendGhost, markColumnSeen, markSeen, updateTransitions, visibleTransitions } from '../src/shared/transitions.ts';
 import {
-  emptyTransitionState,
-  expireGhosts,
-  extendGhost,
-  markColumnSeen,
-  markSeen,
-  updateTransitions,
-  visibleTransitions,
-} from '../src/shared/transitions.ts';
-import { INTERACTIVE_BOARD_SELECTOR, connectorPath, isInteractiveBoardTarget, planFlipMove, renderBoardColumns, renderGhost } from '../src/shared/board-view.ts';
+  INTERACTIVE_BOARD_SELECTOR,
+  connectorPath,
+  isInteractiveBoardTarget,
+  planFlipMove,
+  renderBoardColumns,
+  renderGhost,
+} from '../src/shared/board-view.ts';
 
 const NOW = 1_800_000_000_000;
 /** A chat card whose id is the bare id that the transition tracker uses. */
-const card = (id: string, title: string, activity: ChatSession['activity']) => ({ ...chatModel({ id, title, activity, outcome: null, updatedAt: NOW }, 'billing-api', NOW), id });
+const card = (id: string, title: string, activity: ChatSession['activity']) => ({
+  ...chatModel({ id, title, activity, outcome: null, updatedAt: NOW }, 'billing-api', NOW),
+  id,
+});
 
 describe('transition tracking', () => {
-  const cards = (list: Array<[string, 'needs' | 'failed' | 'working' | 'done']>) =>
-    list.map(([id, column]) => ({ id, title: `Chat ${id}`, column }));
+  const cards = (list: Array<[string, 'needs' | 'failed' | 'working' | 'done']>) => list.map(([id, column]) => ({ id, title: `Chat ${id}`, column }));
 
   test('the first snapshot seeds columns without flooding the shelf or ghosts', () => {
-    const state = updateTransitions(emptyTransitionState(), cards([['a', 'working'], ['b', 'done']]), NOW);
+    const state = updateTransitions(
+      emptyTransitionState(),
+      cards([
+        ['a', 'working'],
+        ['b', 'done'],
+      ]),
+      NOW,
+    );
     expect(state.initialized).toBe(true);
     expect(state.arrivals).toEqual({});
     expect(state.ghosts).toEqual([]);
   });
 
   test('a move creates an arrival and a ghost, with direction from the column indexes', () => {
-    const start = updateTransitions(emptyTransitionState(), cards([['a', 'working'], ['b', 'working']]), NOW);
-    const moved = updateTransitions(start, cards([['a', 'needs'], ['b', 'working']]), NOW + 1000);
+    const start = updateTransitions(
+      emptyTransitionState(),
+      cards([
+        ['a', 'working'],
+        ['b', 'working'],
+      ]),
+      NOW,
+    );
+    const moved = updateTransitions(
+      start,
+      cards([
+        ['a', 'needs'],
+        ['b', 'working'],
+      ]),
+      NOW + 1000,
+    );
     expect(moved.arrivals.a).toMatchObject({ column: 'needs', from: 'working', direction: 'left', at: NOW + 1000 });
     expect(moved.ghosts).toHaveLength(1);
     expect(moved.ghosts[0]).toMatchObject({ id: 'a', from: 'working', to: 'needs', direction: 'left', index: 0, expiresAt: NOW + 1000 + 25_000 });
 
-    const right = updateTransitions(start, cards([['a', 'done'], ['b', 'working']]), NOW + 1000);
+    const right = updateTransitions(
+      start,
+      cards([
+        ['a', 'done'],
+        ['b', 'working'],
+      ]),
+      NOW + 1000,
+    );
     expect(right.arrivals.a).toMatchObject({ column: 'done', from: 'working', direction: 'right' });
     expect(right.ghosts[0]).toMatchObject({ id: 'a', from: 'working', to: 'done', direction: 'right' });
   });
@@ -48,8 +77,24 @@ describe('transition tracking', () => {
   });
 
   test('seen removes the arrival and its ghost; column seen clears the whole shelf', () => {
-    const start = updateTransitions(emptyTransitionState(), cards([['a', 'working'], ['b', 'working'], ['c', 'working']]), NOW);
-    const next = updateTransitions(start, cards([['a', 'done'], ['b', 'done'], ['c', 'working']]), NOW + 1000);
+    const start = updateTransitions(
+      emptyTransitionState(),
+      cards([
+        ['a', 'working'],
+        ['b', 'working'],
+        ['c', 'working'],
+      ]),
+      NOW,
+    );
+    const next = updateTransitions(
+      start,
+      cards([
+        ['a', 'done'],
+        ['b', 'done'],
+        ['c', 'working'],
+      ]),
+      NOW + 1000,
+    );
     const seen = markSeen(next, 'a');
     expect(seen.arrivals.a).toBeUndefined();
     expect(seen.arrivals.b).toBeDefined();
@@ -71,18 +116,77 @@ describe('transition tracking', () => {
   });
 
   test('a busy burst keeps only the newest ghosts per source column', () => {
-    let state = updateTransitions(emptyTransitionState(), cards([['a', 'working'], ['b', 'working'], ['c', 'working'], ['d', 'working']]), NOW);
-    state = updateTransitions(state, cards([['a', 'done'], ['b', 'working'], ['c', 'working'], ['d', 'working']]), NOW + 100);
-    state = updateTransitions(state, cards([['a', 'done'], ['b', 'done'], ['c', 'working'], ['d', 'working']]), NOW + 200);
-    state = updateTransitions(state, cards([['a', 'done'], ['b', 'done'], ['c', 'done'], ['d', 'working']]), NOW + 300);
-    state = updateTransitions(state, cards([['a', 'done'], ['b', 'done'], ['c', 'done'], ['d', 'done']]), NOW + 400);
+    let state = updateTransitions(
+      emptyTransitionState(),
+      cards([
+        ['a', 'working'],
+        ['b', 'working'],
+        ['c', 'working'],
+        ['d', 'working'],
+      ]),
+      NOW,
+    );
+    state = updateTransitions(
+      state,
+      cards([
+        ['a', 'done'],
+        ['b', 'working'],
+        ['c', 'working'],
+        ['d', 'working'],
+      ]),
+      NOW + 100,
+    );
+    state = updateTransitions(
+      state,
+      cards([
+        ['a', 'done'],
+        ['b', 'done'],
+        ['c', 'working'],
+        ['d', 'working'],
+      ]),
+      NOW + 200,
+    );
+    state = updateTransitions(
+      state,
+      cards([
+        ['a', 'done'],
+        ['b', 'done'],
+        ['c', 'done'],
+        ['d', 'working'],
+      ]),
+      NOW + 300,
+    );
+    state = updateTransitions(
+      state,
+      cards([
+        ['a', 'done'],
+        ['b', 'done'],
+        ['c', 'done'],
+        ['d', 'done'],
+      ]),
+      NOW + 400,
+    );
     expect(state.ghosts.map((ghost) => ghost.id)).toEqual(['d', 'c', 'b']);
     expect(state.arrivals.d).toBeDefined();
   });
 
   test('a card that leaves the board drops its arrival and ghost', () => {
-    const start = updateTransitions(emptyTransitionState(), cards([['a', 'working'], ['b', 'working']]), NOW);
-    const moved = updateTransitions(start, cards([['a', 'done'], ['b', 'working']]), NOW + 1000);
+    const start = updateTransitions(
+      emptyTransitionState(),
+      cards([
+        ['a', 'working'],
+        ['b', 'working'],
+      ]),
+      NOW,
+    );
+    const moved = updateTransitions(
+      start,
+      cards([
+        ['a', 'done'],
+        ['b', 'working'],
+      ]),
+      NOW + 1000,
+    );
     const gone = updateTransitions(moved, cards([['b', 'working']]), NOW + 2000);
     expect(gone.arrivals.a).toBeUndefined();
     expect(gone.ghosts).toEqual([]);
@@ -91,17 +195,25 @@ describe('transition tracking', () => {
   test('All-chat project batches seed new ids without arrivals, then track their moves', () => {
     let state = updateTransitions(emptyTransitionState(), [{ id: 'chat:a', title: 'Chat A', column: 'working' }], NOW);
     // A second project's first onSessions batch adds a new chat: no previous column, so no arrival.
-    state = updateTransitions(state, [
-      { id: 'chat:a', title: 'Chat A', column: 'working' },
-      { id: 'chat:b', title: 'Chat B', column: 'done' },
-    ], NOW + 100);
+    state = updateTransitions(
+      state,
+      [
+        { id: 'chat:a', title: 'Chat A', column: 'working' },
+        { id: 'chat:b', title: 'Chat B', column: 'done' },
+      ],
+      NOW + 100,
+    );
     expect(state.arrivals).toEqual({});
     expect(state.ghosts).toEqual([]);
     // Once both are known, moving them between columns creates arrivals and ghosts.
-    state = updateTransitions(state, [
-      { id: 'chat:a', title: 'Chat A', column: 'done' },
-      { id: 'chat:b', title: 'Chat B', column: 'working' },
-    ], NOW + 200);
+    state = updateTransitions(
+      state,
+      [
+        { id: 'chat:a', title: 'Chat A', column: 'done' },
+        { id: 'chat:b', title: 'Chat B', column: 'working' },
+      ],
+      NOW + 200,
+    );
     expect(state.arrivals['chat:a']).toMatchObject({ column: 'done', from: 'working', direction: 'right' });
     expect(state.arrivals['chat:b']).toMatchObject({ column: 'working', from: 'done', direction: 'left' });
     expect(state.ghosts.map((ghost) => ghost.id).sort()).toEqual(['chat:a', 'chat:b']);
@@ -156,14 +268,22 @@ describe('directional ghost and shelf rendering', () => {
   const workingModel = card('work1', 'Still working', 'running');
 
   function movedDone() {
-    const start = updateTransitions(emptyTransitionState(), [
-      { id: 'done1', title: 'Ship it', column: 'working' },
-      { id: 'work1', title: 'Still working', column: 'working' },
-    ], NOW);
-    return updateTransitions(start, [
-      { id: 'done1', title: 'Ship it', column: 'done' },
-      { id: 'work1', title: 'Still working', column: 'working' },
-    ], NOW + 1000);
+    const start = updateTransitions(
+      emptyTransitionState(),
+      [
+        { id: 'done1', title: 'Ship it', column: 'working' },
+        { id: 'work1', title: 'Still working', column: 'working' },
+      ],
+      NOW,
+    );
+    return updateTransitions(
+      start,
+      [
+        { id: 'done1', title: 'Ship it', column: 'done' },
+        { id: 'work1', title: 'Still working', column: 'working' },
+      ],
+      NOW + 1000,
+    );
   }
 
   test('rightward ghosts put the destination icon and arrow on the right edge, with Moved to text', () => {
@@ -247,8 +367,22 @@ describe('directional ghost and shelf rendering', () => {
 
 describe('moves of filtered cards', () => {
   // 'a' moved from Working to Done, so it has an arrival and a ghost.
-  const start = updateTransitions(emptyTransitionState(), [{ id: 'a', title: 'A', column: 'working' }, { id: 'b', title: 'B', column: 'done' }], NOW);
-  const moved = updateTransitions(start, [{ id: 'a', title: 'A', column: 'done' }, { id: 'b', title: 'B', column: 'done' }], NOW + 1000);
+  const start = updateTransitions(
+    emptyTransitionState(),
+    [
+      { id: 'a', title: 'A', column: 'working' },
+      { id: 'b', title: 'B', column: 'done' },
+    ],
+    NOW,
+  );
+  const moved = updateTransitions(
+    start,
+    [
+      { id: 'a', title: 'A', column: 'done' },
+      { id: 'b', title: 'B', column: 'done' },
+    ],
+    NOW + 1000,
+  );
   test.each([
     ['the moved card shows', ['a', 'b'], ['a'], ['a']],
     ['a search that hides the moved card hides its ghost and arrival', ['b'], [], []],

@@ -71,7 +71,8 @@ function main(): void {
   if (previous !== null && compareVersions(version, previous) <= 0) {
     throw new Error(`version ${version} is not newer than ${previous} on ${BRANCH}. OpenChamber offers no update for it. Bump version in package.json first.`);
   }
-  if (gitOk(['rev-parse', '--verify', '--quiet', `refs/tags/v${version}`])) throw new Error(`Tag v${version} already exists. Bump version in package.json first.`);
+  if (gitOk(['rev-parse', '--verify', '--quiet', `refs/tags/v${version}`]))
+    throw new Error(`Tag v${version} already exists. Bump version in package.json first.`);
 
   // The check rebuilds the bundles; a clean tree after it proves the committed bundles are current.
   run('bun', ['run', 'check']);

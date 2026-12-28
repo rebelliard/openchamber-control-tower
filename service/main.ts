@@ -123,7 +123,12 @@ async function opencodeRequest(method: string, path: string, body?: unknown): Pr
         headers.Authorization = 'Basic ' + Buffer.from(`opencode:${registration.password}`).toString('base64');
       }
       if (body !== undefined) headers['Content-Type'] = 'application/json';
-      const res = await fetch(`${origin}${path}`, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${origin}${path}`, {
+        method,
+        headers,
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        signal: AbortSignal.timeout(8000),
+      });
       const text = await res.text();
       let parsed: unknown = null;
       try {
@@ -166,14 +171,16 @@ async function markChatRead(sessionId: string): Promise<boolean> {
 const SEARCH_LIMIT = 100;
 
 function openchamberOrigin(): string | null {
-  const port = (process.env.OPENCHAMBER_DESKTOP_PORT ?? '').trim() || (() => {
-    try {
-      const settings = JSON.parse(readFileSync(join(homedir(), '.config', 'openchamber', 'settings.json'), 'utf8')) as { desktopLocalPort?: unknown };
-      return String(settings.desktopLocalPort ?? '');
-    } catch {
-      return '';
-    }
-  })();
+  const port =
+    (process.env.OPENCHAMBER_DESKTOP_PORT ?? '').trim() ||
+    (() => {
+      try {
+        const settings = JSON.parse(readFileSync(join(homedir(), '.config', 'openchamber', 'settings.json'), 'utf8')) as { desktopLocalPort?: unknown };
+        return String(settings.desktopLocalPort ?? '');
+      } catch {
+        return '';
+      }
+    })();
   return /^\d{2,5}$/.test(port) ? `http://127.0.0.1:${port}` : null;
 }
 
@@ -194,7 +201,14 @@ async function searchTranscripts(query: string): Promise<{ available: boolean; h
     for (const raw of body.hits as Array<Record<string, unknown>>) {
       if (typeof raw.sessionId !== 'string' || !SESSION_ID.test(raw.sessionId)) continue;
       // The index marks each match with U+E000 … U+E001; the card shows plain text.
-      const snippet = typeof raw.snippet === 'string' ? raw.snippet.replace(/[\uE000\uE001]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+      const snippet =
+        typeof raw.snippet === 'string'
+          ? raw.snippet
+              .replace(/[\uE000\uE001]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 300)
+          : '';
       hits.push({ sessionId: raw.sessionId, snippet, matchCount: typeof raw.matchCount === 'number' ? raw.matchCount : 1 });
     }
     return { available: true, hits };
@@ -362,7 +376,9 @@ const server = createServer(async (req, res) => {
     // Mark chats read, as opening them in OpenChamber does.
     if (method === 'POST' && path === '/chat/read') {
       const doc = json<{ sessionIds?: unknown }>(await readBody(req));
-      const ids = Array.isArray(doc?.sessionIds) ? doc.sessionIds.filter((id): id is string => typeof id === 'string' && SESSION_ID.test(id)).slice(0, 500) : [];
+      const ids = Array.isArray(doc?.sessionIds)
+        ? doc.sessionIds.filter((id): id is string => typeof id === 'string' && SESSION_ID.test(id)).slice(0, 500)
+        : [];
       if (!ids.length) {
         send(res, 400, { ok: false, message: 'No chat ids.' });
         return;

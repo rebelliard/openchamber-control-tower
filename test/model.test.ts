@@ -1,6 +1,16 @@
 // Pure mapping from OpenChamber chats to kit cards and columns.
 import { describe, expect, test } from 'bun:test';
-import { buildSections, chatModel, columnOf, defaultView, REPO_COLORS, repoColorFor, repoColorMap, sortBoardModels, treeActivity } from '../src/shared/model.ts';
+import {
+  buildSections,
+  chatModel,
+  columnOf,
+  defaultView,
+  REPO_COLORS,
+  repoColorFor,
+  repoColorMap,
+  sortBoardModels,
+  treeActivity,
+} from '../src/shared/model.ts';
 import type { CardModel } from '../kit/types.ts';
 
 const NOW = 1_800_000_000_000;
@@ -11,7 +21,10 @@ describe('repository colours', () => {
     const color = repoColorFor(key);
     expect(REPO_COLORS).toContain(color as (typeof REPO_COLORS)[number]);
     expect(repoColorFor(key)).toBe(color);
-    const map = repoColorMap([{ key, name: 'billing-api' }, { key: '/repos/other/.git', name: 'other' }]);
+    const map = repoColorMap([
+      { key, name: 'billing-api' },
+      { key: '/repos/other/.git', name: 'other' },
+    ]);
     expect(map.get(key)).toBe(color);
     expect(map.get('/repos/other/.git')).toBe(repoColorFor('/repos/other/.git'));
   });
@@ -29,7 +42,11 @@ describe('repository colours', () => {
 });
 
 describe('stable board ordering', () => {
-  const card = (id: string, state: string) => ({ ...chatModel({ id, title: id, activity: 'idle', outcome: null, updatedAt: NOW }, 'web-app', NOW), id, state: state as CardModel['state'] });
+  const card = (id: string, state: string) => ({
+    ...chatModel({ id, title: id, activity: 'idle', outcome: null, updatedAt: NOW }, 'web-app', NOW),
+    id,
+    state: state as CardModel['state'],
+  });
   test('Working sorts by started time with an id tiebreaker and ignores progress-tick updates', () => {
     const models = [card('old', 'working'), card('b', 'working'), card('a', 'working')];
     const times: Record<string, { started: number; updated: number }> = {
@@ -112,19 +129,26 @@ describe('chat cards', () => {
     }
   });
   test('a chat takes the strongest activity of the sessions under it, at any depth', () => {
-    const tree = (child: string, grandchild: string, root = 'idle') => [
-      { id: 'ses_root', parentId: null, activity: root },
-      { id: 'ses_run', parentId: 'ses_root', activity: child },
-      { id: 'ses_builder', parentId: 'ses_run', activity: grandchild },
-      { id: 'ses_other', parentId: null, activity: 'running' },
-    ] as Parameters<typeof treeActivity>[1];
+    const tree = (child: string, grandchild: string, root = 'idle') =>
+      [
+        { id: 'ses_root', parentId: null, activity: root },
+        { id: 'ses_run', parentId: 'ses_root', activity: child },
+        { id: 'ses_builder', parentId: 'ses_run', activity: grandchild },
+        { id: 'ses_other', parentId: null, activity: 'running' },
+      ] as Parameters<typeof treeActivity>[1];
     for (const [sessions, expected] of [
       [tree('idle', 'idle'), 'idle'],
       [tree('idle', 'running'), 'running'],
       [tree('retrying', 'idle'), 'retrying'],
       [tree('running', 'waiting-permission'), 'waiting-permission'],
       [tree('running', 'idle', 'waiting-question'), 'waiting-question'],
-      [[{ id: 'ses_root', parentId: null, activity: 'idle' }, { id: 'ses_loop', parentId: 'ses_loop', activity: 'running' }], 'idle'],
+      [
+        [
+          { id: 'ses_root', parentId: null, activity: 'idle' },
+          { id: 'ses_loop', parentId: 'ses_loop', activity: 'running' },
+        ],
+        'idle',
+      ],
     ] as const) {
       expect(treeActivity('ses_root', sessions)).toBe(expected);
     }

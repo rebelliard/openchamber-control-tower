@@ -21,12 +21,13 @@ export type Section = {
 
 /** The count of a section, and its bulk buttons when it has any. */
 export function sectionCount(section: Section, count: number): string {
-  const buttons = count > 0
-    ? (section.bulk ?? []).map(
-        (b) =>
-          `<button type="button" class="ct-col-bulk${b.armed ? ' ct-delete-armed' : ''}" data-act="${esc(b.act)}" data-id="${esc(section.id)}"${b.confirm ? ` data-confirm="${esc(b.confirm)}"` : ''} title="${esc(b.label)}" aria-label="${esc(b.label)}">${icon(b.icon)}</button>`,
-      )
-    : [];
+  const buttons =
+    count > 0
+      ? (section.bulk ?? []).map(
+          (b) =>
+            `<button type="button" class="ct-col-bulk${b.armed ? ' ct-delete-armed' : ''}" data-act="${esc(b.act)}" data-id="${esc(section.id)}"${b.confirm ? ` data-confirm="${esc(b.confirm)}"` : ''} title="${esc(b.label)}" aria-label="${esc(b.label)}">${icon(b.icon)}</button>`,
+        )
+      : [];
   return `<span class="ct-col-count">${count}</span>${buttons.length ? `<span class="ct-col-bulks">${buttons.join('')}</span>` : ''}`;
 }
 
@@ -43,7 +44,9 @@ export function renderColumns(sections: Section[]): string {
     sections
       .map((section) => {
         const count = section.models.length;
-        const cards = section.models.map((m) => renderCard(m, { selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true })).join('');
+        const cards = section.models
+          .map((m) => renderCard(m, { selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true }))
+          .join('');
         const foot = section.footer ? `<div class="ct-col-foot">${esc(section.footer)}</div>` : '';
         return `<section class="ct-col" data-col="${esc(section.id)}" role="listitem">${sectionTitle(section, count)}<div class="ct-col-body">${cards}</div>${foot}</section>`;
       })
@@ -59,7 +62,11 @@ export function renderList(sections: Section[]): string {
     sections
       .map((section) => {
         const count = section.models.length;
-        const rows = section.models.map((m) => renderCard(m, { compact: true, selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true })).join('');
+        const rows = section.models
+          .map((m) =>
+            renderCard(m, { compact: true, selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true }),
+          )
+          .join('');
         const foot = section.footer ? `<div class="ct-col-foot">${esc(section.footer)}</div>` : '';
         return `<section class="ct-list-sec" data-col="${esc(section.id)}">${sectionTitle(section, count)}${rows}${foot}</section>`;
       })
@@ -76,7 +83,11 @@ export function renderNextUp(sections: Section[]): string {
     `<div class="ct-nextup">` +
     shown
       .map((section) => {
-        const cards = section.models.map((m) => renderCard(m, { compact: true, selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true })).join('');
+        const cards = section.models
+          .map((m) =>
+            renderCard(m, { compact: true, selected: section.selected === m.id, snooze: section.snooze !== false, showIcon: section.cardIcon === true }),
+          )
+          .join('');
         return `<section class="ct-next-sec" data-col="${esc(section.id)}">${sectionTitle(section, section.models.length)}${cards}</section>`;
       })
       .join('') +

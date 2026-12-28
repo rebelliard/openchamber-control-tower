@@ -13,7 +13,18 @@ const now = cases.now;
 describe('kit copy: cases.json', () => {
   for (const row of cases.cases as Array<any>) {
     test(row.name, () => {
-      const s = { id: 's', title: 'A chat', parentId: null, archivedAt: null, activity: 'idle', outcome: null, unread: false, tool: null, updatedAt: now - 60000, ...row.session };
+      const s = {
+        id: 's',
+        title: 'A chat',
+        parentId: null,
+        archivedAt: null,
+        activity: 'idle',
+        outcome: null,
+        unread: false,
+        tool: null,
+        updatedAt: now - 60000,
+        ...row.session,
+      };
       const asks: Record<string, any[]> = {};
       if (row.asks) asks[s.id] = row.asks.map((a: any) => ({ sessionId: s.id, ...a }));
       const failures = row.failures ? Object.fromEntries(Object.entries(row.failures).map(([id, f]: any) => [id, { sessionId: id, ...f }])) : undefined;
@@ -34,7 +45,21 @@ describe('kit copy: cases.json', () => {
   }
   for (const row of cases.boardCases as Array<any>) {
     test(`board: ${row.name}`, () => {
-      const board = buildBoard(row.sessions.map((s: any) => ({ id: 's', title: 'A chat', parentId: null, archivedAt: null, activity: 'idle', outcome: null, unread: false, tool: null, updatedAt: now - 60000, ...s })), { now, childChats: row.childChats });
+      const board = buildBoard(
+        row.sessions.map((s: any) => ({
+          id: 's',
+          title: 'A chat',
+          parentId: null,
+          archivedAt: null,
+          activity: 'idle',
+          outcome: null,
+          unread: false,
+          tool: null,
+          updatedAt: now - 60000,
+          ...s,
+        })),
+        { now, childChats: row.childChats },
+      );
       expect(board.counts).toEqual(row.expect.counts);
       expect(board.cards.map((c) => c.root.id)).toEqual(row.expect.roots);
     });
@@ -53,7 +78,17 @@ describe('kit copy: cases.json', () => {
 });
 
 describe('kit card meter label', () => {
-  const base = { id: 'r1', targetId: 's1', state: 'working', tone: 'info', icon: 'loader-4-line', title: 'Working run', meta: 'repo · branch', reason: 'Working', reasonTone: 'default' } as any;
+  const base = {
+    id: 'r1',
+    targetId: 's1',
+    state: 'working',
+    tone: 'info',
+    icon: 'loader-4-line',
+    title: 'Working run',
+    meta: 'repo · branch',
+    reason: 'Working',
+    reasonTone: 'default',
+  } as any;
   test('shows context by default and no label when contextLabel is null', () => {
     expect(renderCard({ ...base, contextPct: 50, live: '50%' })).toContain('ct-ctx-label');
     const bare = renderCard({ ...base, contextPct: 50, contextLabel: null, live: '50% · P4 Build' });
@@ -74,9 +109,17 @@ describe('kit card meter label', () => {
 
 describe('kit card repository colour', () => {
   const model = {
-    id: 'r1', targetId: 's1', state: 'done', tone: 'success', icon: 'checkbox-circle-line',
-    title: 'Done run', meta: 'billing-api · 2h', metaIcon: 'folder-line', metaIconColor: '#30a46c',
-    reason: '', reasonTone: 'default',
+    id: 'r1',
+    targetId: 's1',
+    state: 'done',
+    tone: 'success',
+    icon: 'checkbox-circle-line',
+    title: 'Done run',
+    meta: 'billing-api · 2h',
+    metaIcon: 'folder-line',
+    metaIconColor: '#30a46c',
+    reason: '',
+    reasonTone: 'default',
   } as any;
   test('the folder icon uses the repository colour and cards carry no left accent bar', () => {
     const html = renderCard(model);
@@ -88,8 +131,15 @@ describe('kit card repository colour', () => {
 
 describe('kit card archive control', () => {
   const model = {
-    id: 'r1', targetId: 's1', state: 'done', tone: 'success', icon: 'checkbox-circle-line',
-    title: 'Done run', meta: 'repo · branch · 2h', reason: 'Done in 2h', reasonTone: 'default',
+    id: 'r1',
+    targetId: 's1',
+    state: 'done',
+    tone: 'success',
+    icon: 'checkbox-circle-line',
+    title: 'Done run',
+    meta: 'repo · branch · 2h',
+    reason: 'Done in 2h',
+    reasonTone: 'default',
     archive: { label: 'Archive chat', deleteLabel: 'Delete chat', act: 'archive-run' },
   } as any;
   test('Done cards show an archive button and no snooze', () => {
