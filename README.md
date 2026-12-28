@@ -80,7 +80,9 @@ under `XDG_STATE_HOME`). The server password stays in the service; the frames ne
 
 ```bash
 bun install
-bun run check   # typecheck, build, test and openchamber-guest-check
+bun run check          # lint, format check, typecheck, build, test and openchamber-guest-check
+bun run format         # format every file with oxfmt
+bun run lint           # oxlint, with no warning allowed
 ```
 
 Commit the built `ui/*/main.js` and `build/service/main.js` with the sources: OpenChamber loads them as they are.
@@ -88,12 +90,19 @@ Commit the built `ui/*/main.js` and `build/service/main.js` with the sources: Op
 ### Release
 
 1. Raise `version` in `package.json` and commit.
-2. Run `bun run release`. It runs the check, then writes the shipped files to the `release` branch as one commit
-   and tags it `v<version>`. It refuses a version that is not newer, because OpenChamber offers no update for it.
-3. Push: `git push origin release v<version>`.
+2. Run `bun run release`. It runs the check and tags the commit `v<version>`. It refuses a version that is not newer
+   than the newest tag, because OpenChamber offers no update for it.
+3. Push the commit and the tag: `git push origin HEAD v<version>`.
 
-The `release` branch holds only the manifest, the pages, the bundles, the README and the icon license. It has no
-source and no tests.
+The [release workflow](.github/workflows/release.yml) then checks the tag against `package.json` and the `release`
+branch, runs every check, and adds one commit with the shipped files to the `release` branch. It also attaches a ZIP
+to the GitHub release. The `release` branch holds only the manifest, the pages, the bundles, the README and the icon
+license. It has no source and no tests.
+
+### Continuous integration
+
+The [ci workflow](.github/workflows/ci.yml) runs on every pull request and every push to the default branch: lint,
+format, types, the build (the committed bundles must match it), the tests and OpenChamber's package check.
 
 ## License
 

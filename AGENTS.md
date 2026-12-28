@@ -10,7 +10,7 @@ code.
 - Commit as `Rafael Belliard <me@rafael.do>`. The repository's git config sets it; do not change it.
 - Stage only the files of your change. Do not use `git add -A` when another session may have left changes in the
   working tree; check `git status` first.
-- Do not push and do not rewrite history unless the owner asks.
+- Do not push, tag or rewrite history unless the owner asks. A pushed `v*` tag publishes a release.
 - Never weaken a test or a check to make it pass. If a check is wrong, say so and leave it failing.
 
 ## Commit messages
@@ -38,7 +38,8 @@ Write the subject as `type(scope): summary`, as in [Conventional Commits](https:
 
 ## Checks
 
-- Run `bun run check` before every commit: typecheck, build, tests and `openchamber-guest-check`.
+- Run `bun run check` before every commit: oxlint, the oxfmt check, typecheck, build, tests and
+  `openchamber-guest-check`. Run `bun run format` to fix formatting. Do not turn off a lint rule to pass; fix the code.
 - Commit the built files (`ui/*/main.js`, `build/service/main.js`) with their sources. OpenChamber loads them as
   they are.
 

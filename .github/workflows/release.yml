@@ -1,0 +1,88 @@
+name: release
+
+# On a v* tag: check the extension, publish the shipped files as the next commit of the `release`
+# branch, and attach a ZIP to the GitHub release. People install from
+#   https://github.com/<owner>/openchamber-control-tower.git#release
+# and OpenChamber offers an update when package.json's version goes up. `bun run release` makes the
+# tag; this workflow refuses a tag that does not match package.json or is not newer than the branch.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install bun
+        run: |
+          curl -fsSL -o /tmp/bun-linux-x64.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64.zip
+          echo "bf8ccbfb2b0b80159e0f9a6d15c55317add8077534dbc6130a3edb52fccb395c  /tmp/bun-linux-x64.zip" | sha256sum -c -
+          mkdir -p "$HOME/.bun/bin"
+          unzip -q -j /tmp/bun-linux-x64.zip 'bun-linux-x64/bun' -d "$HOME/.bun/bin"
+          chmod +x "$HOME/.bun/bin/bun"
+          ln -sf "$HOME/.bun/bin/bun" "$HOME/.bun/bin/bunx"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - run: bun install --frozen-lockfile
+
+      # The release branch may not exist yet: before the first release there is nothing to compare.
+      - name: Fetch the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git fetch -q "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "+refs/heads/release:refs/remotes/origin/release" || echo "No release branch yet."
+
+      - name: Check the tag against package.json and the release branch
+        run: bun run scripts/release.ts verify "${GITHUB_REF_NAME}" refs/remotes/origin/release
+
+      - name: Check the extension
+        run: |
+          bun run lint
+          bun run format:check
+          bun run typecheck
+          bun run build
+          git diff --exit-code -- ui build
+          bun test
+          bun x openchamber-guest-check .
+
+      - name: Stage and check the shipped package
+        run: |
+          rm -rf "${RUNNER_TEMP}/pkg" && mkdir -p "${RUNNER_TEMP}/pkg"
+          bun run scripts/release.ts stage "${RUNNER_TEMP}/pkg"
+          bun x openchamber-guest-check "${RUNNER_TEMP}/pkg"
+          (cd "${RUNNER_TEMP}/pkg" && zip -qr "${RUNNER_TEMP}/control-tower-${GITHUB_REF_NAME}.zip" .)
+
+      # The only step that writes to the branch: a fast-forward push of one new commit, never a force push.
+      - name: Publish the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The identity lives only in this step's environment; no git config keeps it.
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          commit="$(bun run scripts/release.ts commit "${RUNNER_TEMP}/pkg" refs/remotes/origin/release)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "${commit}:refs/heads/release"
+
+      - name: Attach the ZIP to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "Control Tower ${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          gh release upload "${GITHUB_REF_NAME}" "${RUNNER_TEMP}/control-tower-${GITHUB_REF_NAME}.zip" --clobber
