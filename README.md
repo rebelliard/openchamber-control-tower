@@ -94,9 +94,11 @@ Commit the built `ui/*/main.js` and `build/service/main.js` with the sources: Op
    than the newest tag, because OpenChamber offers no update for it.
 3. Push the commit and the tag: `git push origin HEAD v<version>`.
 
-The [release workflow](.github/workflows/release.yml) then checks the tag against `package.json` and the `release`
-branch, runs every check, and adds one commit with the shipped files to the `release` branch. It also attaches a ZIP
-to the GitHub release. The `release` branch holds only the manifest, the pages, the bundles, the README and the icon
+The [release workflow](.github/workflows/release.yml) then waits for the owner's approval in the `release`
+environment. After the approval it checks the tag against `package.json` and the `release` branch, runs every check,
+and adds one commit with the shipped files to the `release` branch. Last, it publishes the GitHub release with a ZIP
+of the same files and a signed record of the build. Check a downloaded ZIP with
+`gh attestation verify control-tower-v<version>.zip --repo rebelliard/openchamber-control-tower`. The `release` branch holds only the manifest, the pages, the bundles, the README and the icon
 license. It has no source and no tests.
 
 ### Continuous integration

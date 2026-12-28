@@ -1,7 +1,8 @@
 name: release
 
 # On a v* tag: check the extension, publish the shipped files as the next commit of the `release`
-# branch, and attach a ZIP to the GitHub release. People install from
+# branch, and publish a GitHub release with the ZIP and its build provenance. The job runs in the
+# `release` environment, so it waits for the owner's approval before anything is published. People install from
 #   https://github.com/<owner>/openchamber-control-tower.git#release
 # and OpenChamber offers an update when package.json's version goes up. `bun run release` makes the
 # tag; this workflow refuses a tag that does not match package.json or is not newer than the branch.
@@ -19,8 +20,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: release
     permissions:
       contents: write
+      # Build provenance for the ZIP: a signed record of the workflow run that built it.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,6 +71,11 @@ jobs:
           bun x openchamber-guest-check "${RUNNER_TEMP}/pkg"
           (cd "${RUNNER_TEMP}/pkg" && zip -qr "${RUNNER_TEMP}/control-tower-${GITHUB_REF_NAME}.zip" .)
 
+      - name: Record the build provenance of the ZIP
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/control-tower-${{ github.ref_name }}.zip
+
       # The only step that writes to the branch: a fast-forward push of one new commit, never a force push.
       - name: Publish the release branch
         env:
@@ -80,9 +90,15 @@ jobs:
           commit="$(bun run scripts/release.ts commit "${RUNNER_TEMP}/pkg" refs/remotes/origin/release)"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "${commit}:refs/heads/release"
 
-      - name: Attach the ZIP to the GitHub release
+      # Releases are immutable once published, so the ZIP goes on a draft, and publishing is the last step.
+      - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "Control Tower ${GITHUB_REF_NAME}" --generate-notes --verify-tag
-          gh release upload "${GITHUB_REF_NAME}" "${RUNNER_TEMP}/control-tower-${GITHUB_REF_NAME}.zip" --clobber
+          zip="${RUNNER_TEMP}/control-tower-${GITHUB_REF_NAME}.zip"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${zip}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${zip}" --draft --verify-tag --title "Control Tower ${GITHUB_REF_NAME}" --generate-notes
+          fi
+          gh release edit "${GITHUB_REF_NAME}" --draft=false
