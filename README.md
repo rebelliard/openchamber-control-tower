@@ -5,7 +5,11 @@ works and what is done, so you can manage many chats at once.
 
 ## Install
 
-- In OpenChamber, open Settings → Extensions → Add and pick this folder.
+- In OpenChamber, open Settings → Extensions → Add, and give it
+  `https://github.com/rebelliard/openchamber-control-tower.git#release`. OpenChamber offers an update when a newer
+  version is published.
+- To stay on one version, use its tag instead of `release`, for example `…openchamber-control-tower.git#v0.1.0`.
+- For development, add this folder instead. OpenChamber then runs your local build.
 - Requires OpenChamber 2.12.0 or newer.
 
 ## Where to find things
@@ -80,6 +84,16 @@ bun run check   # typecheck, build, test and openchamber-guest-check
 ```
 
 Commit the built `ui/*/main.js` and `build/service/main.js` with the sources: OpenChamber loads them as they are.
+
+### Release
+
+1. Raise `version` in `package.json` and commit.
+2. Run `bun run release`. It runs the check, then writes the shipped files to the `release` branch as one commit
+   and tags it `v<version>`. It refuses a version that is not newer, because OpenChamber offers no update for it.
+3. Push: `git push origin release v<version>`.
+
+The `release` branch holds only the manifest, the pages, the bundles, the README and the icon license. It has no
+source and no tests.
 
 ## License
 

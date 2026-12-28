@@ -75,7 +75,8 @@
     "build": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "check": "bun run typecheck && bun run build && bun test && bun x openchamber-guest-check ."
+    "check": "bun run typecheck && bun run build && bun test && bun x openchamber-guest-check .",
+    "release": "bun run scripts/release.ts"
   },
   "devDependencies": {
     "@openchamber/sdk": "2.12.0",
