@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "A live board of every OpenChamber chat: what needs you, what failed, what works and what is done, with rename, archive, delete, mark read and JSON export from the card.",
+  "description": "An OpenChamber extension that puts every chat on one live board: what needs you, what failed, what is working and what is done.",
   "openchamber": {
     "apiVersion": 1,
     "engines": {

@@ -1,6 +1,6 @@
 # 👁️ Control Tower
 
-Every OpenChamber chat on one board: what needs you, what failed, what is working and what is done.
+An OpenChamber extension that puts every chat on one live board: what needs you, what failed, what is working and what is done.
 
 ## Install
 
