@@ -1,4 +1,4 @@
-# Control Tower
+# 👁️ Control Tower
 
 Every OpenChamber chat on one board: what needs you, what failed, what is working and what is done.
 
@@ -12,10 +12,10 @@ https://github.com/rebelliard/openchamber-control-tower.git#release
 
 ## At a glance
 
+### Board
+
 ![Board view](https://raw.githubusercontent.com/rebelliard/openchamber-control-tower/main/docs/images/board.png)
 
-_Board view (default)._
+### Side pane
 
 ![List view](https://raw.githubusercontent.com/rebelliard/openchamber-control-tower/main/docs/images/list.png)
-
-_List view._
