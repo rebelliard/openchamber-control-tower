@@ -30,7 +30,7 @@ export function repoColorFor(key: string): string {
 
 /** One stable colour per repository key. Other repositories entering or leaving never change it. */
 export function repoColorMap(repos: ReadonlyArray<{ key: string; name: string }>): Map<string, string> {
-  return new Map([...repos].sort((a, b) => a.key.localeCompare(b.key) || a.name.localeCompare(b.name)).map((repo) => [repo.key, repoColorFor(repo.key)]));
+  return new Map(repos.toSorted((a, b) => a.key.localeCompare(b.key) || a.name.localeCompare(b.name)).map((repo) => [repo.key, repoColorFor(repo.key)]));
 }
 
 export function formatAge(ms: number): string {
@@ -143,7 +143,7 @@ export type BoardSortTimes = { started?: number | null; updated?: number | null 
 export function sortBoardModels<T extends Pick<CardModel, 'id' | 'state'>>(models: readonly T[], times: (model: T) => BoardSortTimes): T[] {
   const rank = new Map<ColumnId, number>(COLUMN_ORDER.map((id, index) => [id, index]));
   const numeric = (value: number | null | undefined) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
-  return [...models].sort((a, b) => {
+  return models.toSorted((a, b) => {
     const ca = columnOf(a);
     const cb = columnOf(b);
     if (ca !== cb) return (rank.get(ca) ?? 0) - (rank.get(cb) ?? 0);

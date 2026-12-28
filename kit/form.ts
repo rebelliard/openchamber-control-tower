@@ -60,7 +60,7 @@ function renderField(field: FormField, values: Record<string, unknown>): string 
       `<div class="ct-choices" role="radiogroup" aria-label="${esc(field.title)}">` +
       field
         .options!.map(
-          (o, i) =>
+          (o) =>
             `<label class="ct-choice"><input type="radio" name="${id}" data-field="${esc(field.key)}" data-type="choice" value="${esc(o.value)}" ${chosen === o.value ? 'checked' : ''}><span>${esc(o.label)}</span></label>`,
         )
         .join('') +

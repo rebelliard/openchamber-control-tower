@@ -22,7 +22,7 @@ let root: HTMLElement;
 let phone = false;
 let devicePhone = false;
 let userPickedView = false;
-let started = false;
+let booted = false;
 
 let rawSettings: Record<string, string> = {};
 let serviceOnline = true;
@@ -74,7 +74,7 @@ function markChatsArchived(ids: string[]): void {
     if (now > (archivedMarks.get(id) ?? -1)) archivedMarks.set(id, now);
     marks[id] = archivedMarks.get(id)!;
   }
-  const kept = [...archivedMarks].sort((a, b) => b[1] - a[1]).slice(0, 500);
+  const kept = [...archivedMarks].toSorted((a, b) => b[1] - a[1]).slice(0, 500);
   archivedMarks.clear();
   for (const [id, at] of kept) archivedMarks.set(id, at);
   void host.storage.set(ARCHIVED_KEY, Object.fromEntries(kept) as never).catch(() => {});
@@ -95,7 +95,7 @@ function mergeReadMarks(marks: unknown): void {
 
 function saveReadMarks(): void {
   // Keep the newest 500; older marks belong to chats that changed or left long ago.
-  const kept = [...readMarks].sort((a, b) => b[1] - a[1]).slice(0, 500);
+  const kept = [...readMarks].toSorted((a, b) => b[1] - a[1]).slice(0, 500);
   readMarks.clear();
   for (const [id, at] of kept) readMarks.set(id, at);
   void host.storage.set(READ_KEY, Object.fromEntries(kept) as never).catch(() => {});
@@ -138,8 +138,8 @@ export function boot(which: Surface): void {
     const path = await exportSessionJson(item.sessionId);
     await host.toast({ kind: 'success', message: `Exported to ${path}`, copy: { text: path } });
   });
-  if (started) return;
-  started = true;
+  if (booted) return;
+  booted = true;
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);
   root.addEventListener('change', onChange);
@@ -719,7 +719,7 @@ function watchProjects(): void {
 /** Keep one live session subscription per project. */
 function syncChatSubscriptions(): void {
   const wanted = typeof host.onSessions === 'function' ? new Set(chatProjects.map((p) => p.id)) : new Set<string>();
-  for (const [id, stop] of [...chatUnsubs]) {
+  for (const [id, stop] of chatUnsubs) {
     if (wanted.has(id)) continue;
     try {
       stop();
@@ -905,7 +905,7 @@ function chatRepos(): Array<{ key: string; name: string }> {
     const key = projectRepoKey(project.directory);
     if (!names.has(key)) names.set(key, project.name);
   }
-  return [...names].map(([key, name]) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name));
+  return [...names].map(([key, name]) => ({ key, name })).toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The filter that applies: a repository with no chat left on the board shows all again. */
@@ -1138,8 +1138,8 @@ function animateCardMoves(placements: Map<string, CardPlacement>): void {
       const clear = (): void => {
         if (el.style.zIndex === '20') el.style.zIndex = previousZ;
       };
-      animation.onfinish = clear;
-      animation.oncancel = clear;
+      animation.addEventListener('finish', clear);
+      animation.addEventListener('cancel', clear);
     }
   }
 }
@@ -1304,9 +1304,9 @@ function startGhostHover(id: string): void {
 
 function endGhostHover(): void {
   if (!ghostHover) return;
-  const { id, started } = ghostHover;
+  const { id, started: hoverStarted } = ghostHover;
   ghostHover = null;
-  transitions = extendGhost(transitions, id, Date.now() - started);
+  transitions = extendGhost(transitions, id, Date.now() - hoverStarted);
   scheduleGhostExpiry();
 }
 

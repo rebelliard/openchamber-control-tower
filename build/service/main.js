@@ -253,7 +253,7 @@ function exportFolder() {
   return homedir();
 }
 function exportSession(sessionId) {
-  return new Promise((resolve) => {
+  return new Promise((done) => {
     const home = homedir();
     const extraPath = [join(home, ".opencode/bin"), "/opt/homebrew/bin", "/usr/local/bin", join(home, ".local/bin")].join(":");
     let child;
@@ -264,7 +264,7 @@ function exportSession(sessionId) {
         stdio: ["ignore", "pipe", "pipe"]
       });
     } catch {
-      resolve({ ok: false, error: "opencode was not found on PATH." });
+      done({ ok: false, error: "opencode was not found on PATH." });
       return;
     }
     const out = [];
@@ -282,25 +282,25 @@ function exportSession(sessionId) {
       if (err.length < 4000)
         err += chunk.toString("utf8");
     });
-    child.on("error", () => resolve({ ok: false, error: "opencode was not found on PATH." }));
+    child.on("error", () => done({ ok: false, error: "opencode was not found on PATH." }));
     child.on("close", (code) => {
       if (size > EXPORT_LIMIT) {
-        resolve({ ok: false, error: "The export is larger than 512 MB." });
+        done({ ok: false, error: "The export is larger than 512 MB." });
         return;
       }
       if (code !== 0) {
         const line = err.trim().split(`
 `).filter(Boolean).pop() ?? "";
-        resolve({ ok: false, error: `opencode session export failed${line ? `: ${line}` : "."}` });
+        done({ ok: false, error: `opencode session export failed${line ? `: ${line}` : "."}` });
         return;
       }
       const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
       const path = join(exportFolder(), `opencode-session-${sessionId}-${stamp}.json`);
       try {
         writeFileSync(path, Buffer.concat(out));
-        resolve({ ok: true, path });
+        done({ ok: true, path });
       } catch {
-        resolve({ ok: false, error: `Could not write ${path}.` });
+        done({ ok: false, error: `Could not write ${path}.` });
       }
     });
   });
@@ -463,7 +463,7 @@ function authorized(req) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 function readBody(req, limit = 1e6) {
-  return new Promise((resolve, reject) => {
+  return new Promise((done, reject) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
@@ -475,7 +475,7 @@ function readBody(req, limit = 1e6) {
       }
       chunks.push(chunk);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => done(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }

@@ -32,7 +32,7 @@ function exportFolder(): string {
 
 /** `opencode session export <id>`, written to a JSON file. */
 function exportSession(sessionId: string): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
-  return new Promise((resolve) => {
+  return new Promise((done) => {
     const home = homedir();
     const extraPath = [join(home, '.opencode/bin'), '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')].join(':');
     let child: ChildProcess;
@@ -43,7 +43,7 @@ function exportSession(sessionId: string): Promise<{ ok: true; path: string } | 
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch {
-      resolve({ ok: false, error: 'opencode was not found on PATH.' });
+      done({ ok: false, error: 'opencode was not found on PATH.' });
       return;
     }
     const out: Buffer[] = [];
@@ -60,24 +60,24 @@ function exportSession(sessionId: string): Promise<{ ok: true; path: string } | 
     child.stderr?.on('data', (chunk: Buffer) => {
       if (err.length < 4000) err += chunk.toString('utf8');
     });
-    child.on('error', () => resolve({ ok: false, error: 'opencode was not found on PATH.' }));
+    child.on('error', () => done({ ok: false, error: 'opencode was not found on PATH.' }));
     child.on('close', (code) => {
       if (size > EXPORT_LIMIT) {
-        resolve({ ok: false, error: 'The export is larger than 512 MB.' });
+        done({ ok: false, error: 'The export is larger than 512 MB.' });
         return;
       }
       if (code !== 0) {
         const line = err.trim().split('\n').filter(Boolean).pop() ?? '';
-        resolve({ ok: false, error: `opencode session export failed${line ? `: ${line}` : '.'}` });
+        done({ ok: false, error: `opencode session export failed${line ? `: ${line}` : '.'}` });
         return;
       }
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const path = join(exportFolder(), `opencode-session-${sessionId}-${stamp}.json`);
       try {
         writeFileSync(path, Buffer.concat(out));
-        resolve({ ok: true, path });
+        done({ ok: true, path });
       } catch {
-        resolve({ ok: false, error: `Could not write ${path}.` });
+        done({ ok: false, error: `Could not write ${path}.` });
       }
     });
   });
@@ -272,7 +272,7 @@ function authorized(req: IncomingMessage): boolean {
 }
 
 function readBody(req: IncomingMessage, limit = 1_000_000): Promise<string> {
-  return new Promise((resolve, reject) => {
+  return new Promise((done, reject) => {
     let size = 0;
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => {
@@ -284,7 +284,7 @@ function readBody(req: IncomingMessage, limit = 1_000_000): Promise<string> {
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => done(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }

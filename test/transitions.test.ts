@@ -216,7 +216,7 @@ describe('transition tracking', () => {
     );
     expect(state.arrivals['chat:a']).toMatchObject({ column: 'done', from: 'working', direction: 'right' });
     expect(state.arrivals['chat:b']).toMatchObject({ column: 'working', from: 'done', direction: 'left' });
-    expect(state.ghosts.map((ghost) => ghost.id).sort()).toEqual(['chat:a', 'chat:b']);
+    expect(state.ghosts.map((ghost) => ghost.id).toSorted()).toEqual(['chat:a', 'chat:b']);
   });
 });
 
@@ -357,11 +357,11 @@ describe('directional ghost and shelf rendering', () => {
 
   test('the connector path leaves the ghost edge toward the card facing edge', () => {
     const ghost = { left: 500, right: 600, top: 100, height: 40 };
-    const card = { left: 100, right: 200, top: 200, height: 50 };
-    expect(connectorPath(ghost, card, 'right')).toMatch(/^M 600\.0 120\.0 C /);
-    expect(connectorPath(ghost, card, 'right')).toMatch(/ 100\.0 225\.0$/);
-    expect(connectorPath(ghost, card, 'left')).toMatch(/^M 500\.0 120\.0 C /);
-    expect(connectorPath(ghost, card, 'left')).toMatch(/ 200\.0 225\.0$/);
+    const cardRect = { left: 100, right: 200, top: 200, height: 50 };
+    expect(connectorPath(ghost, cardRect, 'right')).toMatch(/^M 600\.0 120\.0 C /);
+    expect(connectorPath(ghost, cardRect, 'right')).toMatch(/ 100\.0 225\.0$/);
+    expect(connectorPath(ghost, cardRect, 'left')).toMatch(/^M 500\.0 120\.0 C /);
+    expect(connectorPath(ghost, cardRect, 'left')).toMatch(/ 200\.0 225\.0$/);
   });
 });
 

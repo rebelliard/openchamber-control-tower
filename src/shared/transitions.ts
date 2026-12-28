@@ -117,13 +117,13 @@ export function updateTransitions(
   // Keep the newest few ghosts per source column so a busy burst stays tidy.
   const counts = new Map<ColumnId, number>();
   const kept: Ghost[] = [];
-  for (const ghost of [...ghosts].sort((a, b) => b.at - a.at || a.id.localeCompare(b.id))) {
+  for (const ghost of ghosts.toSorted((a, b) => b.at - a.at || a.id.localeCompare(b.id))) {
     const count = counts.get(ghost.from) ?? 0;
     if (count >= maxPerColumn) continue;
     counts.set(ghost.from, count + 1);
     kept.push(ghost);
   }
-  ghosts = kept.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+  ghosts = kept.toSorted((a, b) => b.at - a.at || a.id.localeCompare(b.id));
 
   return { initialized: true, columns, order, arrivals, ghosts };
 }
@@ -164,7 +164,7 @@ export function markColumnSeen(state: TransitionState, column: ColumnId): Transi
 export function arrivalsInColumn(state: TransitionState, column: ColumnId): Arrival[] {
   return Object.values(state.arrivals)
     .filter((arrival) => arrival.column === column)
-    .sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+    .toSorted((a, b) => b.at - a.at || a.id.localeCompare(b.id));
 }
 
 /** The moves to draw for the cards on screen: a card that the filters hide shows no ghost and no

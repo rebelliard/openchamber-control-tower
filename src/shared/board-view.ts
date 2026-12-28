@@ -61,7 +61,7 @@ function slotEntries(models: CardModel[], ghosts: Ghost[]): SlotEntry<CardModel>
   }
   const entries: SlotEntry<CardModel>[] = [];
   for (let slot = 0; slot <= models.length; slot++) {
-    for (const ghost of (at.get(slot) ?? []).sort((a, b) => b.at - a.at || a.id.localeCompare(b.id))) {
+    for (const ghost of (at.get(slot) ?? []).toSorted((a, b) => b.at - a.at || a.id.localeCompare(b.id))) {
       entries.push({ kind: 'ghost', ghost });
     }
     if (slot < models.length) entries.push({ kind: 'model', model: models[slot]! });
