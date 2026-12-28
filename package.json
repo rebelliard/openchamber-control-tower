@@ -78,7 +78,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "bun test",
-    "check": "bun run typecheck && bun run build && bun test && bun x openchamber-guest-check .",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run build && bun test && bunx openchamber-guest-check .",
     "release": "bun run scripts/release.ts"
   },
   "devDependencies": {
